@@ -28,6 +28,9 @@ describe("v1 Home interactions", () => {
       await page.waitForFunction(() => document.querySelector("[data-hero-panel='true']")?.getAttribute("data-hero-connectors") === "ready");
       await page.waitForFunction(() => document.documentElement.dataset.zenithIntroState === "complete");
       expect(await heroState(page)).toBe("compiled");
+      const reasons = page.locator("#why-zenith").getByRole("list");
+      expect(await reasons.getByRole("listitem").count()).toBe(4);
+      expect(await reasons.locator("[data-why-tradeoff]").count()).toBe(0);
       expect(await page.locator("[data-hero-live='true']").textContent()).toBe("");
 
       // Trigger -> failed: aria-disabled (never disabled), focus stays, live region set once.
