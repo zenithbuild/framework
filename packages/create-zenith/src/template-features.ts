@@ -1,4 +1,6 @@
 export type PackageManifest = {
+    name?: string
+    version?: string
     scripts?: Record<string, string>
     devDependencies?: Record<string, string>
 }

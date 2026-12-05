@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url'
 import * as brand from './branding.js'
 import * as prompts from './prompts.js'
 import { getUiMode } from './ui/env.js'
+import { npmProjectInstallEnv } from './npm-install-env.js'
 import { applyPackageFeatures, selectedTemplateFeaturePaths } from './template-features.js'
 import {
     DEFAULT_TEMPLATE,
@@ -383,6 +384,7 @@ async function create(appName?: string, requestedTemplate?: TemplateName): Promi
                 // Run install in the target directory
                 execSync(`${pm} install`, {
                     cwd: targetDir,
+                    env: pm === 'npm' ? npmProjectInstallEnv(targetDir) : process.env,
                     stdio: 'pipe'
                 })
                 s.stop('Dependencies installed')
