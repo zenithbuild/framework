@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createImageRuntimePayload } from '../../image/dist/payload.js';
 import { materializeImageMarkup } from '../../image/dist/materialize.js';
+import { renderDevPage } from '../src/dev-server/render-page.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,21 +30,19 @@ describe('image materialization trust boundary', () => {
             '/docs'
         );
 
-        const nextHtml = await materializeImageMarkup({
+        const entries = [{
+            selector: '[data-zx-data-zenith-image="0"]',
+            props: { src: '/hero.png', alt: 'Hero', sizes: '100vw' }
+        }];
+        const nextHtml = await materializeImageMarkup({ html, payload, imageMaterialization: entries });
+        const devHtml = await renderDevPage({
             html,
-            payload,
-            imageMaterialization: [
-                {
-                    selector: '[data-zx-data-zenith-image="0"]',
-                    props: {
-                        src: '/hero.png',
-                        alt: 'Hero',
-                        sizes: '100vw'
-                    }
-                }
-            ]
+            resolved: { matched: true, route: { image_materialization: entries } },
+            buildSession: { getImageRuntimePayload: () => payload },
+            getImageApi: async () => ({ materializeImageMarkup, injectImageRuntimePayload: value => value }),
+            imageRuntimeTag: /data-zenith-image-runtime/
         });
-
+        expect(devHtml).toBe(nextHtml);
         expect(nextHtml).toContain('data-zenith-image=');
         expect(nextHtml).toContain('<img');
         expect(nextHtml).toContain('/docs/_zenith/image/local/');
@@ -76,7 +75,6 @@ describe('image materialization trust boundary', () => {
         const materializeSource = fs.readFileSync(path.resolve(__dirname, '../../image/src/materialize.ts'), 'utf8');
         const buildSource = fs.readFileSync(path.resolve(__dirname, '../src/build.js'), 'utf8');
         const previewSource = fs.readFileSync(path.resolve(__dirname, '../src/preview/request-handler.js'), 'utf8');
-        const devServerSource = fs.readFileSync(path.resolve(__dirname, '../src/dev-server/request-handler.js'), 'utf8');
         const routeRenderSource = fs.readFileSync(path.resolve(__dirname, '../src/server-runtime/route-render.js'), 'utf8');
         const toolchainSource = fs.readFileSync(path.resolve(__dirname, '../src/toolchain-paths.ts'), 'utf8');
         const bundlerSource = fs.readFileSync(path.resolve(__dirname, '../../bundler/src/main.rs'), 'utf8');
@@ -86,7 +84,6 @@ describe('image materialization trust boundary', () => {
         expect(buildSource.includes('materializeImageMarkupInHtmlFiles')).toBe(false);
         expect(bundlerSource).toContain('materialize_image_markup_in_build_html');
         expect(previewSource).toContain('resolved.route.image_materialization');
-        expect(devServerSource).toContain('resolved.route.image_materialization');
         expect(routeRenderSource).toContain('route.image_materialization');
 
         expect(materializeSource.includes('page_asset')).toBe(false);
