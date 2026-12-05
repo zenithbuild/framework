@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- The npm starter installs dependencies when npm forwards the user's configured lifecycle-script allowlist into the new project.
 - Refresh compiler and bundler Rust dependencies to address five RustSec advisories and remove the unmaintained pin-utils dependency.
 
 ## [0.9.0-rc.2] - 2026-12-04
