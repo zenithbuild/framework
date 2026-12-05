@@ -1,0 +1,20 @@
+<script lang="ts">
+import Outer from '@fixture/zen-components/First.zen'
+import Nested from '@fixture/zen-components/Second.zen'
+import Field from '@fixture/zen-components/Input.zen'
+import Inner from '../components/Local.zen'
+state value = 'original'
+state sibling = 'sibling'
+function edit(event) { value = event.target.value }
+function editSibling(event) { sibling = event.target.value }
+function reset() { value = 'original' }
+</script>
+<main>
+  <p id="parent-value">{value}</p>
+  <Outer><Inner /><span id="slot-value">{value}</span></Outer>
+  <Outer />
+  <Nested />
+  <Field value={value} onInput={edit} />
+  <Field value={sibling} onInput={editSibling} />
+  <button on:click={reset}>Reset</button><p id="current-value">{value}</p>
+</main>

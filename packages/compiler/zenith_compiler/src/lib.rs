@@ -18,6 +18,7 @@ pub mod js_serialize;
 pub mod lexer;
 pub mod parser;
 pub mod script;
+mod script_imports;
 mod script_patterns;
 mod script_sections;
 mod script_state;

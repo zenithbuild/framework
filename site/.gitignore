@@ -31,3 +31,7 @@ coverage/
 /src/public/search-index.json
 /src/public/sitemap.xml
 /src/content/generated/
+
+/src/public/llms.txt
+/src/public/llms-full.txt
+/src/public/docs/**/*.md

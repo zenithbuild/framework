@@ -1,0 +1,6 @@
+<script lang="ts">
+import { title, counter } from './labels'
+state result = 'waiting'
+function activate() { counter.activations++; result = title }
+</script>
+<section><button on:click={activate}>First</button><output>{result}</output><slot /></section>

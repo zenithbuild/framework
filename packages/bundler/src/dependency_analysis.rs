@@ -185,7 +185,9 @@ fn add_normalized_specifier(
     specifier: String,
     context: &str,
 ) -> Result<(), String> {
-    if classify_specifier(&specifier) == SpecifierKind::Vendor {
+    if classify_specifier(&specifier) == SpecifierKind::Vendor
+        && !crate::strip_import_suffix(&specifier).ends_with(".zen")
+    {
         validate_vendor_specifier(&specifier, context)?;
         vendors.insert(specifier);
     }

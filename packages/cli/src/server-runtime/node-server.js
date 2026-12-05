@@ -26,6 +26,7 @@ const MIME_TYPES = {
     '.avif': 'image/avif',
     '.gif': 'image/gif',
     '.txt': 'text/plain; charset=utf-8',
+    '.md': 'text/markdown; charset=utf-8',
     '.ico': 'image/x-icon',
     '.woff': 'font/woff',
     '.woff2': 'font/woff2',

@@ -117,7 +117,9 @@ describe('helper esm emission and provenance', () => {
         const pageAssets = builtFiles.filter(f => f.includes('/assets/') && !f.includes('/modules/') && f.endsWith('.js') && !f.includes('runtime') && !f.includes('core'));
         expect(pageAssets.length).toBeGreaterThan(0);
         const pageContent = await readFile(pageAssets[0], 'utf8');
-        expect(pageContent).toMatch(/import\s+\{\s*searchRecords\s*\}\s+from\s+['"].*searchEngine.*\.js['"]/);
+        const imported = pageContent.match(/import\s+\{\s*searchRecords\s+as\s+(\w+)\s*\}\s+from\s+['"][^'"]*searchEngine[^'"]*\.js['"]/);
+        expect(imported).toBeTruthy();
+        expect(pageContent).toContain(imported[1] + '(');
         expect(pageContent).not.toContain('function formatQuery');
         expect(pageContent).not.toContain('export const searchRecords');
     });

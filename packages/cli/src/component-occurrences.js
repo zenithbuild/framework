@@ -1,3 +1,4 @@
+import { componentScope } from './component-imports.js';
 import { readFileSync } from 'node:fs';
 import { findMatchingComponentClose, findNextKnownComponentTag } from './component-tag-parser.js';
 import { extractTemplate, isDocumentMode } from './resolve-components.js';
@@ -10,6 +11,7 @@ export function collectExpandedComponentOccurrences(source, registry, sourceFile
         registry,
         {
             parseFilePath: sourceFile,
+            scope: componentScope(source, sourceFile, registry),
             ownerPath: sourceFile
         },
         [],
@@ -41,7 +43,7 @@ function walkSource(source, registry, context, chain, occurrences) {
     let cursor = 0;
 
     while (cursor < source.length) {
-        const tag = findNextKnownComponentTag(source, registry, cursor);
+        const tag = findNextKnownComponentTag(source, context.scope, cursor);
         if (!tag) {
             return;
         }
@@ -57,12 +59,12 @@ function walkSource(source, registry, context, chain, occurrences) {
             replaceEnd = close.tagEnd;
         }
 
-        const compPath = registry.get(tag.name);
+        const compPath = context.scope.get(tag.name);
         if (!compPath) {
             throw new Error(`Unknown component "${tag.name}" referenced in ${context.parseFilePath}`);
         }
-        if (chain.includes(tag.name)) {
-            const cycle = [...chain, tag.name].join(' -> ');
+        if (chain.includes(compPath)) {
+            const cycle = [...chain, compPath].join(' -> ');
             throw new Error(`Circular component dependency detected: ${cycle}\nFile: ${context.parseFilePath}`);
         }
 
@@ -75,11 +77,14 @@ function walkSource(source, registry, context, chain, occurrences) {
 
         const compSource = readFileSync(compPath, 'utf8');
         const fragments = materializeFragments(compSource, tag.name, children, compPath, context);
+        const childScope = componentScope(compSource, compPath, registry);
         for (const fragment of fragments) {
             if (!fragment.source) {
                 continue;
             }
-            walkSource(fragment.source, registry, fragment, [...chain, tag.name], occurrences);
+            const ancestors = fragment.scope ? chain : [...chain, compPath];
+            fragment.scope ??= childScope;
+            walkSource(fragment.source, registry, fragment, ancestors, occurrences);
         }
         cursor = replaceEnd;
     }
@@ -152,6 +157,7 @@ function splitFragmentsAtFirstSlot(template, slotMatch, content, componentPath, 
         },
         {
             source: content,
+            scope: slotContext.scope,
             parseFilePath: slotContext.parseFilePath,
             ownerPath: slotContext.ownerPath
         },

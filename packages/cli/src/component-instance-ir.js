@@ -270,6 +270,22 @@ function collectRenameTargets(compIr, extractDeclaredIdentifiers) {
         }
     }
 
+    // ESM imports belong to a module. Every instance must refer to the same live binding.
+    const imports = compIr?.hoisted?.imports || [];
+    if (imports.length > 0) {
+        const ts = loadCloneTypeScriptApi();
+        const file = ts.createSourceFile('imports.ts', imports.join('\n'), ts.ScriptTarget.Latest);
+        for (const statement of file.statements) {
+            if (!ts.isImportDeclaration(statement)) continue;
+            const clause = statement.importClause;
+            if (clause?.name) targets.delete(clause.name.text);
+            const named = clause?.namedBindings;
+            if (!named) continue;
+            if (ts.isNamespaceImport(named)) targets.delete(named.name.text);
+            else for (const binding of named.elements) targets.delete(binding.name.text);
+        }
+    }
+
     return [...targets];
 }
 
@@ -304,37 +320,6 @@ function buildRefIdentifierMap(refIdentifierEntries, renameMap) {
             rewritten: rewritten || null
         };
     }).filter((entry) => typeof entry.raw === 'string' && typeof entry.rewritten === 'string');
-}
-
-function addApplyMetric(applyMetrics, key, value) {
-    if (!applyMetrics || typeof applyMetrics !== 'object' || !Number.isFinite(value)) {
-        return;
-    }
-    applyMetrics[key] = (applyMetrics[key] || 0) + value;
-}
-
-function findNextExpressionIndex(expressions, raw, claimed) {
-    for (let index = 0; index < expressions.length; index++) {
-        if (claimed.has(index)) {
-            continue;
-        }
-        if (expressions[index] === raw) {
-            return index;
-        }
-    }
-    return -1;
-}
-
-function findNextRefIndex(refBindings, raw, claimed) {
-    for (let index = 0; index < refBindings.length; index++) {
-        if (claimed.has(index)) {
-            continue;
-        }
-        if (refBindings[index]?.identifier === raw) {
-            return index;
-        }
-    }
-    return -1;
 }
 
 export function cloneComponentIrForInstance(compIr, instanceId, extractDeclaredIdentifiers, resolveStateKeyFromBindings) {
@@ -429,71 +414,4 @@ export function cloneComponentIrForInstance(compIr, instanceId, extractDeclaredI
     };
 }
 
-export function applyOccurrenceRewritePlans(pageIr, occurrencePlans, resolveBindingMetadata, applyMetrics = null) {
-    const expressions = Array.isArray(pageIr?.expressions) ? pageIr.expressions : [];
-    const bindings = Array.isArray(pageIr?.expression_bindings) ? pageIr.expression_bindings : [];
-    const refBindings = Array.isArray(pageIr?.ref_bindings) ? pageIr.ref_bindings : [];
-
-    const claimedExpressions = new Set();
-    const claimedRefs = new Set();
-
-    for (const plan of occurrencePlans) {
-        const sequence = Array.isArray(plan?.expressionSequence) ? plan.expressionSequence : [];
-        for (const item of sequence) {
-            if (typeof item?.raw !== 'string') {
-                continue;
-            }
-            const expressionLookupStartedAt = performance.now();
-            const found = findNextExpressionIndex(expressions, item.raw, claimedExpressions);
-            addApplyMetric(applyMetrics, 'expressionLookupMs', performance.now() - expressionLookupStartedAt);
-            if (found === -1) {
-                continue;
-            }
-            claimedExpressions.add(found);
-            const rewritten = typeof item.rewritten === 'string' && item.rewritten.length > 0
-                ? item.rewritten
-                : item.raw;
-            expressions[found] = rewritten;
-            const binding = bindings[found];
-            if (binding && typeof binding === 'object') {
-                if (binding.literal === item.raw) {
-                    binding.literal = rewritten;
-                }
-                if (binding.compiled_expr === item.raw) {
-                    binding.compiled_expr = rewritten;
-                }
-                const bindingResolutionStartedAt = performance.now();
-                const resolved = resolveBindingMetadata(plan.rewrite, item.binding);
-                addApplyMetric(applyMetrics, 'bindingResolutionMs', performance.now() - bindingResolutionStartedAt);
-                if (resolved) {
-                    if (resolved.compiled_expr === null) {
-                        binding.compiled_expr = null;
-                    } else if (typeof resolved.compiled_expr === 'string' && resolved.compiled_expr.includes('signalMap.get(')) {
-                        binding.compiled_expr = resolved.compiled_expr;
-                    }
-                    binding.signal_index = resolved.signal_index;
-                    binding.signal_indices = resolved.signal_indices;
-                    binding.state_index = resolved.state_index;
-                    binding.component_instance = resolved.component_instance;
-                    binding.component_binding = resolved.component_binding;
-                    binding.scoped_data_key = resolved.scoped_data_key;
-                }
-            }
-        }
-
-        const refSequence = Array.isArray(plan?.refSequence) ? plan.refSequence : [];
-        for (const refItem of refSequence) {
-            if (typeof refItem?.raw !== 'string' || typeof refItem?.rewritten !== 'string') {
-                continue;
-            }
-            const refLookupStartedAt = performance.now();
-            const found = findNextRefIndex(refBindings, refItem.raw, claimedRefs);
-            addApplyMetric(applyMetrics, 'refLookupMs', performance.now() - refLookupStartedAt);
-            if (found === -1) {
-                continue;
-            }
-            claimedRefs.add(found);
-            refBindings[found].identifier = refItem.rewritten;
-        }
-    }
-}
+export { applyOccurrenceRewritePlans } from './build/occurrence-rewrites.js';

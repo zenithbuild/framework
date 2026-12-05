@@ -1,0 +1,7 @@
+<script lang="ts">
+import { title, subtitle as detail } from './labels'
+import Inner from './Inner.zen'
+state result = 'waiting'
+function activate() { result = title + ' ' + detail }
+</script>
+<section><button on:click={activate}>Second</button><output>{result}</output><Inner /></section>

@@ -1,0 +1,4 @@
+<script lang="ts">
+const { value, onInput } = props
+</script>
+<label>Controlled value<input value={value} on:input={onInput} /></label>

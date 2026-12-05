@@ -1,6 +1,11 @@
 name: Candidate Linux qualification
 
 on:
+  pull_request:
+    branches: [integration/v1, train]
+    paths:
+      - TRAIN_VERSION
+      - .github/workflows/qualify-candidate.yml
   workflow_dispatch:
     inputs:
       candidate_ref:
@@ -29,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.candidate_ref }}
+          ref: ${{ inputs.candidate_ref || github.event.pull_request.head.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: "24.19.0"
@@ -56,17 +61,24 @@ jobs:
         if: matrix.gate == 'site'
         working-directory: site
         run: bun install --frozen-lockfile
+      - name: Exercise a packed component library in Chromium
+        if: matrix.gate == 'site'
+        run: node scripts/smoke-cross-os.mjs --packed --browser 2>&1 | tee qualification-packed-components.log
       - name: Run the entire site suite, including browser lifecycles
         if: matrix.gate == 'site'
         working-directory: site
         run: bun test 2>&1 | tee ../qualification-site.log
       - name: Run all 100 deterministic fixtures with browser and package-manager checks
+        env:
+          ZENITH_QUALIFICATION_HASHES: ${{ github.workspace }}/qualification-hashes.json
         if: matrix.gate == 'stress'
-        run: bun run --cwd apps/integration-tests test --runTestsByPath phase15-stress.spec.js 2>&1 | tee qualification-stress.log
+        run: bun run --cwd apps/integration-tests test --runTestsByPath phase15-stress.spec.js phase15-incremental-parity.spec.js 2>&1 | tee qualification-stress.log
       - name: Preserve qualification logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: candidate-${{ matrix.gate }}-${{ github.run_id }}
-          path: qualification-*.log
+          path: |
+            qualification-*.log
+            qualification-hashes.json
           if-no-files-found: warn

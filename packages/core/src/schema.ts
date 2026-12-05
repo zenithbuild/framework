@@ -19,6 +19,7 @@ export const IR_SCHEMA = Object.freeze({
         'expression_bindings',
         'marker_bindings',
         'event_bindings',
+        'ref_bindings',
         'style_blocks'
     ])
 });

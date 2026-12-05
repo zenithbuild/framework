@@ -1,10 +1,21 @@
-import { copyFile, lstat, mkdir, readdir, readlink, symlink } from "node:fs/promises";
+import { copyFile, lstat, mkdir, readdir, readFile, readlink, symlink, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { nodeFileTrace } from "@vercel/nft";
 
 if (process.env.VERCEL) {
   const root = fileURLToPath(new URL("../", import.meta.url));
+  const configFile = join(root, ".vercel/output/config.json");
+  const config = JSON.parse(await readFile(configFile, "utf8"));
+  const docs = JSON.parse(await readFile(join(root, "src/content/generated/docs.json"), "utf8"));
+  const markdownRoutes = docs.map(({ path }) => ({
+    src: "^" + path + "\\.md$",
+    dest: path + ".md",
+    headers: { "Content-Type": "text/markdown; charset=utf-8" },
+  }));
+  const patterns = new Set(markdownRoutes.map((route) => route.src));
+  config.routes = [...markdownRoutes, ...config.routes.filter((route) => !patterns.has(route.src))];
+  await writeFile(configFile, JSON.stringify(config, null, 2) + "\n");
   const functions = join(root, ".vercel/output/functions");
   const directories = await readdir(functions, { recursive: true, withFileTypes: true });
   const bundles = directories.filter((entry) => entry.isDirectory() && entry.name.endsWith(".func"));

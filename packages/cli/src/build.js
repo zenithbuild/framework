@@ -83,6 +83,7 @@ export async function build(options) {
     const routeCheckEnabled = supportsTargetRouteCheck(target);
     const routerEnabled = config.router === true;
     const compilerOpts = {
+        projectRoot,
         typescriptDefault: config.typescriptDefault === true,
         experimentalEmbeddedMarkup: config.embeddedMarkupExpressions === true,
         strictDomLints: config.strictDomLints === true
