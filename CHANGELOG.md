@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+- The npm starter installs dependencies when npm forwards the user's configured lifecycle-script allowlist into the new project.
+- Refresh compiler and bundler Rust dependencies to address five RustSec advisories and remove the unmaintained pin-utils dependency.
 - The site builds with the published RC2 framework, which includes the CLI fix previously applied by a site patch.
 - The homepage intro exposes its skip control inside a main landmark while the page content is hidden.
 
