@@ -142,6 +142,7 @@ jobs:
         with:
           name: ${{ steps.metadata.outputs.tag }}
           tag_name: ${{ steps.metadata.outputs.tag }}
+          prerelease: ${{ contains(steps.metadata.outputs.version, '-') }}
           target_commitish: ${{ steps.metadata.outputs.sha }}
           body_path: ${{ steps.changelog.outputs.notes_path }}
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -152,6 +153,7 @@ jobs:
         with:
           name: ${{ steps.metadata.outputs.tag }}
           tag_name: ${{ steps.metadata.outputs.tag }}
+          prerelease: ${{ contains(steps.metadata.outputs.version, '-') }}
           target_commitish: ${{ steps.metadata.outputs.sha }}
           body: |
             No matching section was found in `CHANGELOG.md` for `${{ steps.metadata.outputs.tag }}`.

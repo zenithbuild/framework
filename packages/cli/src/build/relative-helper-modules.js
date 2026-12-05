@@ -1,5 +1,5 @@
 import { readFileSync, statSync } from 'node:fs';
-import { dirname, extname, isAbsolute, relative, resolve } from 'node:path';
+import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { transpileTypeScriptToJs } from './hoisted-code-transforms.js';
 import { expandScopedShorthandPropertiesInSource } from './typescript-expression-utils.js';
 
@@ -18,6 +18,17 @@ function isWithinSourceBoundary(filePath, sourceBoundary) {
         !relativePath.startsWith('..\\') &&
         !isAbsolute(relativePath)
     );
+}
+
+// Relative helpers stay within their owning source tree, including installed component libraries.
+function helperBoundary(baseDir, srcDir) {
+    if (isWithinSourceBoundary(baseDir, srcDir)) return srcDir;
+    const parts = relative(dirname(srcDir), baseDir).split(sep);
+    if (parts[0] !== 'node_modules') return srcDir;
+    const start = parts.lastIndexOf('node_modules') + 1;
+    const end = start + (parts[start]?.startsWith('@') ? 2 : 1);
+    if (parts.length < end) return srcDir;
+    return join(dirname(srcDir), ...parts.slice(0, end));
 }
 
 function isFile(candidate) {
@@ -42,7 +53,7 @@ export function getCanonicalModuleId(filePath, srcDir) {
         return '';
     }
     let rel = filePath;
-    if (filePath.startsWith(srcDir) || filePath.startsWith('/')) {
+    if (isAbsolute(filePath)) {
         rel = relative(srcDir, filePath);
     }
     const ext = extname(rel);
@@ -228,7 +239,7 @@ export function synthesizeAndResolveHelperModules(
         }
 
         const importerAbsDir = dirname(resolve(srcDir, importerModuleId));
-        const absoluteHelperPath = resolveRelativeSpecifierToFile(spec, importerAbsDir, srcDir);
+        const absoluteHelperPath = resolveRelativeSpecifierToFile(spec, importerAbsDir, helperBoundary(importerAbsDir, srcDir));
 
         if (absoluteHelperPath) {
             const targetModuleId = getCanonicalModuleId(absoluteHelperPath, srcDir);
@@ -267,7 +278,7 @@ export function synthesizeAndResolveHelperModules(
         const baseDir = dirname(absolutePath);
 
         for (const spec of collectRelativeSpecifiersFromSource(rawSource)) {
-            const absoluteDep = resolveRelativeSpecifierToFile(spec, baseDir, srcDir);
+            const absoluteDep = resolveRelativeSpecifierToFile(spec, baseDir, helperBoundary(baseDir, srcDir));
             if (absoluteDep) {
                 const depId = getCanonicalModuleId(absoluteDep, srcDir);
                 if (!deps.includes(depId)) {

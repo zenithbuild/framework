@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { readdir, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
-import { join, relative } from 'node:path';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { resolveBundlerBin } from '../toolchain-paths.js';
 import {
     createCompilerToolchain,
@@ -90,9 +90,11 @@ export function runCompiler(filePath, stdinSource, compilerOpts = {}, compilerRu
     const compilerBin = !compilerToolchain && typeof compilerRunOptions.compilerBin === 'string'
         ? compilerRunOptions.compilerBin
         : null;
-    const args = stdinSource !== undefined
-        ? ['--stdin', filePath]
-        : [filePath];
+    const projectRoot = compilerOpts.projectRoot;
+    const sourceId = projectRoot && isAbsolute(filePath)
+        ? relative(projectRoot, filePath).split(sep).join('/')
+        : filePath;
+    const args = stdinSource !== undefined ? ['--stdin', sourceId] : [sourceId];
     if (compilerOpts?.experimentalEmbeddedMarkup) {
         args.push('--embedded-markup-expressions');
     }
@@ -103,6 +105,7 @@ export function runCompiler(filePath, stdinSource, compilerOpts = {}, compilerRu
         args.push('--internal-allow-unbound-markup');
     }
     const opts = {
+        cwd: projectRoot,
         encoding: 'utf8',
         maxBuffer: COMPILER_SPAWN_MAX_BUFFER
     };

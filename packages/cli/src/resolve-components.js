@@ -9,6 +9,8 @@
 //   buildComponentRegistry() → expandComponents() → expanded source string
 // ---------------------------------------------------------------------------
 
+import { createTemplateOwners, readTemplateOwners } from './component-template-owners.js';
+import { componentScope } from './component-imports.js';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,7 +42,7 @@ export function isFrameworkComponentPath(componentPath) {
  */
 export function buildComponentRegistry(srcDir, { imageComponentPath = null } = {}) {
     /** @type {Map<string, string>} */
-    const registry = new Map();
+    const registry = Object.assign(new Map(), { sourceRoot: srcDir });
 
     const scanDirs = ['components', 'layouts', 'globals'];
     for (const sub of scanDirs) {
@@ -179,15 +181,19 @@ export function isDocumentMode(template) {
  * @param {Set<string>} [visited] — cycle detection set
  * @returns {{ expandedSource: string, usedComponents: string[] }}
  */
-export function expandComponents(source, registry, sourceFile, visited) {
+export function expandComponents(source, registry, sourceFile, visited, trackOwners = false) {
     if (visited && visited.size > 0) {
         throw new Error('expandComponents() does not accept a pre-populated visited set');
     }
 
     const usedComponents = [];
-    const expandedSource = expandSource(source, registry, sourceFile, [], usedComponents);
+    const owners = trackOwners ? createTemplateOwners() : null;
+    const marked = expandSource(source, registry, componentScope(source, sourceFile, registry), sourceFile, [], usedComponents, owners, 0);
+    const mapped = owners ? readTemplateOwners(marked) : null;
+    const expandedSource = mapped ? mapped.source : marked;
     return {
         expandedSource,
+        ...(mapped ? { ownerAt: mapped.ownerAt } : {}),
         usedComponents: [...new Set(usedComponents)],
     };
 }
@@ -202,14 +208,15 @@ export function expandComponents(source, registry, sourceFile, visited) {
  * @param {string[]} usedComponents
  * @returns {string}
  */
-function expandSource(source, registry, sourceFile, chain, usedComponents) {
+function expandSource(source, registry, scope, sourceFile, chain, usedComponents, owners, owner) {
     let output = source;
     let iterations = 0;
+    let cursor = 0;
     const MAX_ITERATIONS = 10_000;
 
     while (iterations < MAX_ITERATIONS) {
         iterations += 1;
-        const tag = findNextKnownComponentTag(output, registry, 0);
+        const tag = findNextKnownComponentTag(output, scope, cursor);
         if (!tag) {
             return output;
         }
@@ -227,9 +234,10 @@ function expandSource(source, registry, sourceFile, chain, usedComponents) {
             children = expandSource(
                 output.slice(tag.end, close.contentEnd),
                 registry,
+                scope,
                 sourceFile,
                 chain,
-                usedComponents
+                usedComponents, owners, owner
             );
             replaceEnd = close.tagEnd;
         }
@@ -238,12 +246,14 @@ function expandSource(source, registry, sourceFile, chain, usedComponents) {
             tag.name,
             children,
             registry,
+            scope,
             sourceFile,
             chain,
-            usedComponents
+            usedComponents, owners, owner
         );
 
         output = output.slice(0, tag.start) + replacement + output.slice(replaceEnd);
+        cursor = tag.start + replacement.length;
     }
 
     throw new Error(
@@ -262,16 +272,16 @@ function expandSource(source, registry, sourceFile, chain, usedComponents) {
  * @param {string[]} usedComponents
  * @returns {string}
  */
-function expandTag(name, children, registry, sourceFile, chain, usedComponents) {
+function expandTag(name, children, registry, scope, sourceFile, chain, usedComponents, owners, parentOwner) {
 
-    const compPath = registry.get(name);
+    const compPath = scope.get(name);
     if (!compPath) {
         throw new Error(`Unknown component "${name}" referenced in ${sourceFile}`);
     }
 
     // Cycle detection
-    if (chain.includes(name)) {
-        const cycle = [...chain, name].join(' -> ');
+    if (chain.includes(compPath)) {
+        const cycle = [...chain, compPath].join(' -> ');
         throw new Error(
             `Circular component dependency detected: ${cycle}\n` +
             `File: ${sourceFile}`
@@ -280,36 +290,23 @@ function expandTag(name, children, registry, sourceFile, chain, usedComponents) 
 
     const compSource = readFileSync(compPath, 'utf8');
     let template = extractTemplate(compSource);
-    const docMode = isDocumentMode(template);
-
-    if (docMode) {
-        // Document Mode: must contain exactly one <slot />
-        const slotCount = countSlots(template);
-        if (slotCount !== 1) {
-            throw new Error(
-                `Document Mode component "${name}" must contain exactly one <slot />, found ${slotCount}.\n` +
-                `File: ${compPath}`
-            );
-        }
-        // Replace <slot /> with children
-        template = replaceSlot(template, children);
-    } else {
-        // Standard component
-        const slotCount = countSlots(template);
-        if (children.trim().length > 0 && slotCount === 0) {
-            throw new Error(
-                `Component "${name}" has children but its template has no <slot />.\n` +
-                `Either add <slot /> to ${compPath} or make the tag self-closing.`
-            );
-        }
-        if (slotCount > 0) {
-            template = replaceSlot(template, children || '');
-        }
+    const slotCount = countSlots(template);
+    if (isDocumentMode(template) && slotCount !== 1) {
+        throw new Error(
+            `Document Mode component "${name}" must contain exactly one <slot />, found ${slotCount}.\nFile: ${compPath}`
+        );
     }
-
+    if (children.trim().length > 0 && slotCount === 0) {
+        throw new Error(
+            `Component "${name}" has children but its template has no <slot />.\nEither add <slot /> to ${compPath} or make the tag self-closing.`
+        );
+    }
     usedComponents.push(name);
-
-    return expandSource(template, registry, compPath, [...chain, name], usedComponents);
+    const inner = componentScope(compSource, compPath, registry);
+    const owner = owners?.allocate();
+    template = expandSource(template, registry, inner, compPath, [...chain, compPath], usedComponents, owners, owner);
+    if (slotCount) template = replaceSlot(template, owners ? owners.wrap(parentOwner, children) : children);
+    return owners ? owners.wrap(owner, template) : template;
 }
 
 /**
@@ -330,5 +327,5 @@ function countSlots(template) {
  */
 function replaceSlot(template, content) {
     // Replace first occurrence of <slot /> or <slot></slot> or <slot>
-    return template.replace(/<slot\s*>\s*<\/slot>|<slot\s*\/>|<slot\s*>/i, content);
+    return template.replace(/<slot\s*>\s*<\/slot>|<slot\s*\/>|<slot\s*>/i, () => content);
 }

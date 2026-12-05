@@ -27,6 +27,7 @@ pub fn extract_script_blocks_with_profile(
     ),
     ScriptContractError,
 > {
+    let identity = component_source_id(source_path);
     let mut output = String::new();
     let mut scripts = Vec::new();
     let mut dom_lints = Vec::new();
@@ -94,7 +95,7 @@ pub fn extract_script_blocks_with_profile(
         let close_end = close_start + close_tag.len();
 
         let script_source = &input[(open_end + 1)..close_start];
-        let component_path = format!("{source_path}#script{script_id}");
+        let component_path = format!("{identity}#script{script_id}");
         let is_global = depth <= 0;
         if !is_global {
             return Err(script_contract_error(
@@ -147,6 +148,22 @@ pub fn extract_script_blocks_with_profile(
     }
 
     Ok((output, scripts, dom_lints, profile))
+}
+
+// Native API callers may provide an absolute filename. Match CLI logical names
+// when the caller supplies a physical file inside an application or package.
+fn component_source_id(source: &str) -> String {
+    let path = std::path::Path::new(source);
+    let relative = if path.is_absolute() {
+        path.ancestors()
+            .skip(1)
+            .find(|dir| dir.join("package.json").is_file())
+            .and_then(|root| path.strip_prefix(root).ok())
+            .unwrap_or(path)
+    } else {
+        path
+    };
+    relative.to_string_lossy().replace('\\', "/")
 }
 
 fn update_tag_depth(segment: &str, depth: &mut i32) {

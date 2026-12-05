@@ -200,7 +200,7 @@ impl Transformer {
                         .or_insert_with(|| ComponentScriptAsset {
                             hoist_id: script.hoist_id.clone(),
                             factory: script.factory_name.clone(),
-                            imports: script.imports.clone(),
+                            imports: script.factory_imports.clone(),
                             code: script.factory_code.clone(),
                             bindings: script.bindings.clone(),
                         });

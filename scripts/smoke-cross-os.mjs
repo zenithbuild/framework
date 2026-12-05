@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import assert from 'node:assert/strict';
+import { installComponentFixture, packComponentFixture, verifyPackedComponents } from './verify-packed-components.mjs';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -286,11 +287,12 @@ if (process.argv.includes('--packed')) {
         }
         const consumer = join(scratch, 'consumer');
         mkdirSync(join(consumer, 'src/pages'), { recursive: true });
+        const componentFixture = packComponentFixture(npmCli, scratch);
         writeJson(join(consumer, 'package.json'), {
             name: 'zenith-packed-native-consumer', private: true, type: 'module',
-            dependencies, overrides: dependencies
+            dependencies: { ...dependencies, '@fixture/zen-components': componentFixture }, overrides: dependencies
         });
-        writeFileSync(join(consumer, 'src/pages/index.zen'), '<main>Independent packed consumer</main>\n');
+        installComponentFixture(consumer);
         for (const args of [['install'], ['install', '--frozen-lockfile']]) {
             const installed = spawnSync(process.platform === 'win32' ? 'bun.exe' : 'bun', args, {
                 cwd: consumer, encoding: 'utf8'
@@ -318,6 +320,7 @@ if (process.argv.includes('--packed')) {
         assert.equal(built.status, 0, `packed build failed:\n${built.stdout}\n${built.stderr}`);
         assert.ok(existsSync(join(consumer, 'dist/index.html')), 'packed consumer did not emit HTML');
         assert.equal(`${built.stdout}${built.stderr}`.includes('workspace binary'), false, 'packed build used workspace fallback');
+        await verifyPackedComponents(consumer, scratch, env, process.argv.includes('--browser'));
         console.log(`packed native consumer passed (${process.platform}-${process.arch}, ${RELEASE_TRAIN})`);
     } finally {
         rmSync(scratch, { recursive: true, force: true });

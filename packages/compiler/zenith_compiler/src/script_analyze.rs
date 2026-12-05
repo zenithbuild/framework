@@ -30,7 +30,14 @@ pub(super) fn analyze_component_script(
     let declarations = analyzed.declarations;
     let bindings = analyzed.bindings;
     let canonical_source = canonicalize_script_source(&source_without_imports);
-    let hoist_id = stable_hash_8(&canonical_source);
+    let hoist_id = if imports.is_empty() {
+        stable_hash_8(&canonical_source)
+    } else {
+        stable_hash_8(&format!(
+            "{component_path}\n{}\n{canonical_source}",
+            imports.join("\n")
+        ))
+    };
     let factory_name = format!("createComponent_{}", sanitize_factory_suffix(&hoist_id));
     if let Some(started_at) = import_work_started_at {
         let elapsed_ms = started_at.elapsed().as_secs_f64() * 1000.0;
@@ -69,6 +76,7 @@ pub(super) fn analyze_component_script(
         hoist_id,
         factory_name,
         factory_code,
+        factory_imports: analyzed.factory_imports,
         renamed_source: renamed_source.trim().to_string(),
         imports,
         declarations,
@@ -185,7 +193,7 @@ fn generate_factory_code(
             ),
             HoistedBindingKind::State
             | HoistedBindingKind::Function
-            | HoistedBindingKind::Const => format!(
+            | HoistedBindingKind::Const | HoistedBindingKind::Import => format!(
                 "(typeof {ident} === 'undefined' ? undefined : {ident})",
                 ident = binding.original
             ),

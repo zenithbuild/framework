@@ -234,6 +234,17 @@ function _applyAttribute(node, attrName, value) {
         return;
     }
 
+    // A user edit can detach a form control's live property from its HTML attribute.
+    const tag = node.localName;
+    if (attrName === 'value' && (tag === 'input' || tag === 'textarea' || tag === 'select')) {
+        const next = _isEmptyAttrValue(value) ? '' : String(value);
+        if (tag === 'input' && node.type === 'file' && next !== '') return;
+        if (node.value !== next) node.value = next;
+    } else if ((attrName === 'checked' && tag === 'input') ||
+               (attrName === 'selected' && tag === 'option')) {
+        if (node[attrName] !== Boolean(value)) node[attrName] = Boolean(value);
+    }
+
     if (BOOLEAN_ATTRIBUTES.has(attrName)) {
         if (value) {
             node.setAttribute(attrName, '');

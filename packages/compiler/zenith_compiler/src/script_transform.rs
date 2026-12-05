@@ -21,6 +21,7 @@ use crate::script_state::{normalize_state_declarations, StateDeclaration};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct StructuredScriptAnalysis {
     pub(crate) imports: Vec<String>,
+    pub(crate) factory_imports: Vec<String>,
     pub(crate) source_without_imports: String,
     pub(crate) renamed_source: String,
     pub(crate) declarations: Vec<String>,
@@ -40,13 +41,13 @@ pub(crate) fn analyze_component_script_structure(
     let root = tree.root_node();
 
     let import_ranges = collect_import_ranges(root);
-    let imports = dedupe_preserve_order(
-        import_ranges
-            .iter()
-            .map(|(start, end)| source[*start..*end].trim().to_string())
-            .filter(|entry| !entry.is_empty())
-            .collect(),
-    );
+    let (imports, import_bindings, import_edits) =
+        crate::script_imports::scoped_imports(root, source, rename_prefix);
+    let imports = dedupe_preserve_order(imports);
+    let factory_imports = import_ranges
+        .iter()
+        .map(|(a, b)| source[*a..*b].to_string())
+        .collect();
     let source_without_imports = remove_ranges(source, &import_ranges);
 
     let state_by_start = state_declarations
@@ -55,9 +56,11 @@ pub(crate) fn analyze_component_script_structure(
         .collect::<BTreeMap<_, _>>();
     let binding_declarations =
         collect_top_level_bindings(root, &normalized_source, &state_by_start)?;
-    let bindings = build_bindings(binding_declarations, rename_prefix)?;
+    let mut bindings = build_bindings(binding_declarations, rename_prefix)?;
+    bindings.extend(import_bindings);
 
     let mut transformer = ScriptTransformer::new(&normalized_source, &bindings, &state_by_start);
+    transformer.edits.extend(import_edits);
     transformer.visit_program(root, &mut Vec::new());
     let renamed_source = apply_rewrites(source, &transformer.edits)
         .trim()
@@ -67,6 +70,7 @@ pub(crate) fn analyze_component_script_structure(
 
     Ok(StructuredScriptAnalysis {
         imports,
+        factory_imports,
         source_without_imports,
         renamed_source,
         declarations,
@@ -189,6 +193,7 @@ impl<'a> ScriptTransformer<'a> {
 
     fn visit_node(&mut self, node: Node<'_>, scopes: &mut Vec<BTreeSet<String>>, top_level: bool) {
         match node.kind() {
+            "import_statement" => {}
             "function_declaration" => self.visit_function_declaration(node, scopes, top_level),
             "arrow_function" | "function_expression" => {
                 self.visit_function_like(node, scopes, false)

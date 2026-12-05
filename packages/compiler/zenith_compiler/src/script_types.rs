@@ -61,6 +61,7 @@ pub enum HoistedBindingKind {
     Signal,
     State,
     Function,
+    Import,
     Const,
     Ref,
 }
@@ -80,6 +81,7 @@ pub struct HoistedScript {
     pub hoist_id: String,
     pub factory_name: String,
     pub factory_code: String,
+    pub factory_imports: Vec<String>,
     pub renamed_source: String,
     pub imports: Vec<String>,
     pub declarations: Vec<String>,
@@ -132,6 +134,7 @@ impl HoistedOutput {
                 HoistedBindingKind::Signal => binding.renamed.clone(),
                 HoistedBindingKind::State
                 | HoistedBindingKind::Function
+                | HoistedBindingKind::Import
                 | HoistedBindingKind::Const
                 | HoistedBindingKind::Ref => binding.renamed.clone(),
             };

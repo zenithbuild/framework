@@ -1,3 +1,4 @@
+import { collectBundleFiles, pruneRetiredBundleFiles } from './emitted-files.js';
 import { prepareProjectImages } from '../project-images.js';
 import { rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -53,12 +54,14 @@ export function createDevBuildSession(options) {
     const basePath = normalizeBasePath(config.basePath || '/');
     const routeCheckEnabled = supportsTargetRouteCheck(target);
     const compilerOpts = {
+        projectRoot,
         typescriptDefault: config.typescriptDefault === true,
         experimentalEmbeddedMarkup: config.embeddedMarkupExpressions === true,
         strictDomLints: config.strictDomLints === true
     };
     let imagePackage;
     let previousPublicAssetPaths = new Set();
+    let previousBundleFiles = new Set();
 
     ensureToolchainCompatibility(compilerBin);
     ensureToolchainCompatibility(bundlerBin);
@@ -136,6 +139,8 @@ export function createDevBuildSession(options) {
         await clearPublicAssetOutputs(startupProfile);
         if (orderedEnvelopes.length === 0) {
             // Resource-only projects have no page bundle. Discard metadata from a previous page build.
+            await pruneRetiredBundleFiles(outDir, previousBundleFiles, new Set());
+            previousBundleFiles = new Set();
             await rm(join(outDir, 'assets', 'router-manifest.json'), { force: true });
             await writeSsrBindingPlans(outDir, []);
             return { assets: await collectAssets(outDir), envelopeCount: 0 };
@@ -166,7 +171,10 @@ export function createDevBuildSession(options) {
             'inject_image_materialization_manifest',
             async () => {
                 await injectImageMaterializationIntoRouterManifest(outDir, orderedEnvelopes);
-                await writeSsrBindingPlans(outDir, orderedEnvelopes);
+                const bundleFiles = await collectBundleFiles(outDir);
+        await pruneRetiredBundleFiles(outDir, previousBundleFiles, bundleFiles);
+        previousBundleFiles = bundleFiles;
+        await writeSsrBindingPlans(outDir, orderedEnvelopes);
             },
             { envelopes: orderedEnvelopes.length }
         );

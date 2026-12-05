@@ -127,7 +127,7 @@ export async function buildPageEnvelopes(input) {
             actionPath: adjacentAction
         } = resolveAdjacentServerModules(sourceFile);
         const expandedStartedAt = performance.now();
-        const { expandedSource } = expandComponents(rawSource, registry, sourceFile);
+        const { expandedSource, ownerAt } = expandComponents(rawSource, registry, sourceFile, undefined, true);
         pageExpandMs = startupProfile.roundMs(performance.now() - expandedStartedAt);
         const usesInternalExpandedSource = expandedSource !== rawSource;
         if (usesInternalExpandedSource) {
@@ -291,7 +291,7 @@ export async function buildPageEnvelopes(input) {
                 binding,
                 pageBindingResolutionBreakdown
             ),
-            pageOccurrenceApplyBreakdown
+            pageOccurrenceApplyBreakdown, ownerAt
         );
         pagePhase.occurrencePlanApplyMs = startupProfile.roundMs(performance.now() - occurrencePlanApplyStartedAt);
         const expressionApplyStartedAt = performance.now();

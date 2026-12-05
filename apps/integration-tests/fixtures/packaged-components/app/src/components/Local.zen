@@ -1,0 +1,6 @@
+<script lang="ts">
+import { title } from './labels'
+state result = 'waiting'
+function activate() { result = title }
+</script>
+<section><button on:click={activate}>Local</button><output>{result}</output></section>

@@ -1,0 +1,11 @@
+{
+  "name": "@fixture/zen-components",
+  "version": "1.0.0",
+  "private": true,
+  "files": ["src"],
+  "exports": {
+    "./First.zen": "./src/First.zen",
+    "./Second.zen": "./src/Second.zen",
+    "./Input.zen": "./src/Input.zen"
+  }
+}

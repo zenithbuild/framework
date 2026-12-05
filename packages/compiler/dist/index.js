@@ -99,6 +99,6 @@ function compile(entryPathOrSource, filePathOrOptions = {}) {
   return {};
 }
 export {
-  resolveCompilerBin,
-  compile
+  compile,
+  resolveCompilerBin
 };

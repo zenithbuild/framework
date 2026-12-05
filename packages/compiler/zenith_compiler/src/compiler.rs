@@ -189,7 +189,7 @@ fn compile_internal_result(
         ast,
         raw_expressions,
         expressions,
-        hoisted,
+        mut hoisted,
         component_scripts,
         component_instances,
         markers,
@@ -197,6 +197,7 @@ fn compile_internal_result(
         ref_bindings,
         mut warnings,
     ) = transform(ast, &scripts);
+    crate::script_imports::retain_markup_imports(&mut hoisted, &scripts, &expressions);
     if !options.internal_allow_unbound_markup {
         validate_unbound_expressions(
             &raw_expressions,

@@ -132,6 +132,7 @@ async function verifyPlaywrightNavigation(root, expectedUserPath) {
 
 export async function runStressHarness(options = {}) {
   const fixtureCount = options.fixtureCount ?? 100;
+  const firstSeed = options.firstSeed ?? 1;
   const maxDepth = options.maxDepth ?? 6;
   const maxBreadth = options.maxBreadth ?? 4;
   const playwrightSamples = options.playwrightSamples ?? 5;
@@ -144,10 +145,17 @@ export async function runStressHarness(options = {}) {
 
   assertSuccess(npmInstall(root), 'npm install');
 
+  const relocated = await createTempProject('zenith-phase15-relocated');
+  await scaffoldZenithProject(relocated, {
+    router: true,
+    pages: { 'index.zen': '<main><h1>Seed</h1></main>' }
+  });
+  assertSuccess(npmInstall(relocated), 'npm install relocated fixture');
   const fixtureSummaries = [];
+  const navigationSeeds = [];
 
   for (let i = 0; i < fixtureCount; i += 1) {
-    const seed = i + 1;
+    const seed = firstSeed + i;
     const fixture = generateFixture(seed, { maxDepth, maxBreadth });
     await writeFixturePages(root, fixture);
 
@@ -155,23 +163,26 @@ export async function runStressHarness(options = {}) {
     assertSuccess(buildA, `zenith build fixture#${seed} passA`);
     const hashA = await hashTree(path.join(root, 'dist'));
 
-    const buildB = runCli(root, ['build']);
+    await writeFixturePages(relocated, fixture);
+    const buildB = runCli(relocated, ['build']);
     assertSuccess(buildB, `zenith build fixture#${seed} passB`);
-    const hashB = await hashTree(path.join(root, 'dist'));
+    const hashB = await hashTree(path.join(relocated, 'dist'));
 
     const diffs = diffHashPairs(hashA, hashB);
     if (diffs.length > 0) {
       throw new Error(`determinism drift fixture#${seed}: ${JSON.stringify(diffs.slice(0, 5))}`);
     }
 
-    if (i < playwrightSamples && fixture.router) {
+    if (fixture.router && navigationSeeds.length < playwrightSamples) {
       await verifyPlaywrightNavigation(root, `/users/${fixture.usersId}`);
+      navigationSeeds.push(seed);
     }
 
     fixtureSummaries.push({
       seed,
       router: fixture.router,
-      files: hashA.length
+      files: hashA.length,
+      sha256: Object.fromEntries(hashA)
     });
   }
 
@@ -201,11 +212,12 @@ export async function runStressHarness(options = {}) {
     }
   }
 
-  await fs.rm(root, { recursive: true, force: true });
+  await Promise.all([root, relocated].map((dir) => fs.rm(dir, { recursive: true, force: true })));
   return {
     fixtureCount,
     maxDepth,
     maxBreadth,
+    navigationSeeds,
     fixtures: fixtureSummaries
   };
 }
