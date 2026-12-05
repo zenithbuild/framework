@@ -64,7 +64,7 @@
 .docs-section-groups details[open] > summary::after { content: "▾"; }
 .docs-section-link { @apply block rounded-lg py-1.5 pl-6 pr-3 text-sm leading-5 text-muted-foreground hover:text-foreground; }
 .docs-section-link[aria-current="page"] { @apply bg-brand-purple-soft font-medium text-primary; }
-.docs-mobile-bar [data-search-trigger] { @apply min-h-[34px] border-0 bg-transparent p-0 text-primary; }
+.docs-mobile-bar [data-search-trigger] { @apply min-h-[34px] border-0 bg-transparent p-0 font-medium text-foreground; }
 .docs-mobile-bar [data-search-trigger] span { @apply inline; }
 .docs-mobile-bar [data-search-trigger] :is(svg, kbd) { @apply hidden; }
 @media (max-width: 767px) {

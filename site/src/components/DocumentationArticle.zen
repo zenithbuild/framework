@@ -124,7 +124,7 @@ function documentationRenderSidebar(): string {
       <div ref={documentationArticleRegionRef} data-docs-article-region="true" data-docs-transition-phase="idle" class="min-w-0">
         <header data-docs-article-header="true" class="pb-6">
           <nav aria-label="Breadcrumb">
-            <ol class="docs-breadcrumbs flex flex-wrap items-center gap-1.5 text-[13px] leading-[18px] text-muted-foreground" unsafeHTML={documentationRenderBreadcrumbs()}></ol>
+            <ol class="docs-breadcrumbs flex flex-wrap items-center gap-1.5 font-mono text-[13px] font-medium leading-[18px] tracking-[0.16em] text-muted-foreground uppercase" unsafeHTML={documentationRenderBreadcrumbs()}></ol>
           </nav>
           <h1 data-route-title="true" class="v1-route-title mt-5 text-foreground md:mt-6">{documentationView.title}</h1>
           <p class="mt-5 text-[18px] leading-7 text-muted-foreground md:mt-6 md:text-[20px] md:leading-8">{documentationView.description}</p>
@@ -143,7 +143,7 @@ function documentationRenderSidebar(): string {
           <a href={documentationPrevious ? documentationPrevious.path : "/docs"} data-zen-link="true" aria-label={documentationPrevious ? "Previous: " + documentationPrevious.title : "Previous: Documentation"} class="v1-button v1-button-outline">← Previous</a>
           <a href={documentationNext ? documentationNext.path : "/docs"} data-zen-link="true" aria-label={documentationNext ? "Next: " + documentationNext.title : "Next: Documentation"} class="v1-button v1-button-outline">Next →</a>
         </nav>
-        <div class="mt-8 border-t border-border py-6" hidden={docsEditUrl ? undefined : true}>
+        <div class="mt-8 border-t border-border py-6 max-md:hidden" hidden={docsEditUrl ? undefined : true}>
           <a href={docsEditUrl} target="_blank" rel="noopener noreferrer" data-docs-edit="true" class="v1-link inline-flex min-h-11 items-center gap-2 text-[14px] font-medium">Edit this page on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
         </div>
       </div>

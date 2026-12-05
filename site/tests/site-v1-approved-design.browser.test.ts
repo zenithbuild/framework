@@ -55,6 +55,10 @@ describe("Approved v1 website", () => {
           const box = await title.boundingBox();
           expect([box?.x, box?.y]).toEqual([route.x, route.y]);
           expect(await title.evaluate((el) => getComputedStyle(el).fontSize)).toBe(mobile ? "52px" : "64px");
+          if (route.path.startsWith("/docs/")) {
+            expect(await page.locator(".docs-breadcrumbs").evaluate((el) => getComputedStyle(el).textTransform)).toBe("uppercase");
+            expect(await page.locator("[data-docs-edit]").isVisible()).toBe(!mobile);
+          }
         }
         expect(errors).toEqual([]);
         await page.close();
