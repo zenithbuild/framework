@@ -5,7 +5,7 @@
     "": {
       "name": "site",
       "dependencies": {
-        "@zenithbuild/core": "0.9.0-rc.1",
+        "@zenithbuild/core": "0.9.0-rc.2",
         "gray-matter": "^4.0.3",
         "gsap": "^3.15.0",
         "marked": "^18.0.6",
@@ -22,9 +22,6 @@
         "typescript": "5.9.3",
       },
     },
-  },
-  "patchedDependencies": {
-    "@zenithbuild/cli@0.9.0-rc.1": "patches/@zenithbuild%2Fcli@0.9.0-rc.1.patch",
   },
   "overrides": {
     "minimatch": "11.0.10",
@@ -116,33 +113,33 @@
 
     "@vercel/nft": ["@vercel/nft@1.11.11", "", { "dependencies": { "@mapbox/node-pre-gyp": "^2.0.0", "@rollup/pluginutils": "^5.1.3", "acorn": "^8.6.0", "acorn-import-attributes": "^1.9.5", "async-sema": "^3.1.1", "bindings": "^1.4.0", "estree-walker": "2.0.2", "glob": "^14.0.6", "graceful-fs": "^4.2.9", "node-gyp-build": "^4.2.2", "picomatch": "^4.0.4", "resolve-from": "^5.0.0" }, "bin": { "nft": "out/cli.js" } }, "sha512-iiDMUR5tXVxH+clovSrJV1wkwMPxJu34dQ/wQWjzCYT9iS/1J6Zf2wgdZzTf3X+sG7rJdSOWAQsA173FEwCboQ=="],
 
-    "@zenithbuild/bundler": ["@zenithbuild/bundler@0.9.0-rc.1", "", { "dependencies": { "@zenithbuild/router": "0.9.0-rc.1", "@zenithbuild/runtime": "0.9.0-rc.1" }, "optionalDependencies": { "@zenithbuild/bundler-darwin-arm64": "0.9.0-rc.1", "@zenithbuild/bundler-darwin-x64": "0.9.0-rc.1", "@zenithbuild/bundler-linux-x64": "0.9.0-rc.1", "@zenithbuild/bundler-win32-x64": "0.9.0-rc.1" } }, "sha512-9FTe141xwLY/7WbcpPQv1Q9dDgHM7KiCUA9Kism0+/GlLiUCQ1VYHQ4tUnyiAIDGhsRvJP0nvlPBn6ga7S4nCQ=="],
+    "@zenithbuild/bundler": ["@zenithbuild/bundler@0.9.0-rc.2", "", { "dependencies": { "@zenithbuild/router": "0.9.0-rc.2", "@zenithbuild/runtime": "0.9.0-rc.2" }, "optionalDependencies": { "@zenithbuild/bundler-darwin-arm64": "0.9.0-rc.2", "@zenithbuild/bundler-darwin-x64": "0.9.0-rc.2", "@zenithbuild/bundler-linux-x64": "0.9.0-rc.2", "@zenithbuild/bundler-win32-x64": "0.9.0-rc.2" } }, "sha512-Xqbx4aWWYXbaho6DSXvSPjMdK0jI80yK0m4St5EAnNCPK/ibQ/GRmveakVSqYvUWhCaube/oL+9MKfApK7oduw=="],
 
-    "@zenithbuild/bundler-darwin-arm64": ["@zenithbuild/bundler-darwin-arm64@0.9.0-rc.1", "", { "os": "darwin", "cpu": "arm64" }, "sha512-TYq4X9suYwzLIO3BACgUSoryypieyPM3/nnGqGjc0PWLpf6XB2lN8S0nxqvgIRK+42mSZkr0Es6SEniWOIlR2A=="],
+    "@zenithbuild/bundler-darwin-arm64": ["@zenithbuild/bundler-darwin-arm64@0.9.0-rc.2", "", { "os": "darwin", "cpu": "arm64" }, "sha512-UShDG6dvT7aDfdklcI5ZFXVQxLE8a1DC0QW9vUxVZFoRUVahKqEmO0OjDQNvOGsTrIu7DQp04S5T/o5AKaC2Nw=="],
 
-    "@zenithbuild/bundler-darwin-x64": ["@zenithbuild/bundler-darwin-x64@0.9.0-rc.1", "", { "os": "darwin", "cpu": "x64" }, "sha512-eGPQdYz0rSC5FpQAYVjfLAlrky9OvP+zJ21y+ZCSwEGSevNq7l/uCVdA6fO/lhf4pPOFXC12KsvBdE3JVV5OkA=="],
+    "@zenithbuild/bundler-darwin-x64": ["@zenithbuild/bundler-darwin-x64@0.9.0-rc.2", "", { "os": "darwin", "cpu": "x64" }, "sha512-OdhfFNb6i70Ebus3WWWSlXiJTHUO9mCCf7wxe1ZwSzlqbWrgqmg+rneu97ZxT4ijm+95Oeh2SzvrG8EzgxEuqw=="],
 
-    "@zenithbuild/bundler-linux-x64": ["@zenithbuild/bundler-linux-x64@0.9.0-rc.1", "", { "os": "linux", "cpu": "x64" }, "sha512-8QqEEWNEobqgxeEJ8oQaNpRwSMl6zWJe86+KdIJY3CnVoe0QKNj4Em1ut9k7yLmOcur87PEX6lBGfoq3NgUSUw=="],
+    "@zenithbuild/bundler-linux-x64": ["@zenithbuild/bundler-linux-x64@0.9.0-rc.2", "", { "os": "linux", "cpu": "x64" }, "sha512-4/2gFr6o6SdVzP5qScDQepYsOtRUNYIcSXG4Hnpl/tta56odafwGxwdaJaWxOajEzx37T4tCS+gN0hWs6gkUgg=="],
 
-    "@zenithbuild/bundler-win32-x64": ["@zenithbuild/bundler-win32-x64@0.9.0-rc.1", "", { "os": "win32", "cpu": "x64" }, "sha512-2tuMU9BonPeYFlf28K9a2djtbW0gvJHZx53tgM97P27/XzhhvEL5C0Rxoe+H2PDQ6UYjpGu0Vq2YNRlKuY/XmQ=="],
+    "@zenithbuild/bundler-win32-x64": ["@zenithbuild/bundler-win32-x64@0.9.0-rc.2", "", { "os": "win32", "cpu": "x64" }, "sha512-J+s1NxHHK6u0lt1nvP5Er6VphiW31hEgQe7BLA1I1gsVJCDjXOzJ1+uQOrFHXWeuEjs2cX05ENem0dAzB1fBig=="],
 
-    "@zenithbuild/cli": ["@zenithbuild/cli@0.9.0-rc.1", "", { "dependencies": { "@zenithbuild/bundler": "0.9.0-rc.1", "@zenithbuild/compiler": "0.9.0-rc.1", "picocolors": "^1.1.1" }, "peerDependencies": { "@zenithbuild/core": "0.9.0-rc.1" } }, "sha512-Y4lZOghch3Qb8ip7QQa5VYV5fJFV7AFCPI6HQcn2CwpxQ0ri533ISe6MQOV9r2Bwg3WkV7F2g+Umwkhfmv+SMA=="],
+    "@zenithbuild/cli": ["@zenithbuild/cli@0.9.0-rc.2", "", { "dependencies": { "@zenithbuild/bundler": "0.9.0-rc.2", "@zenithbuild/compiler": "0.9.0-rc.2", "picocolors": "^1.1.1", "typescript": "^5.7.3" }, "peerDependencies": { "@zenithbuild/core": "0.9.0-rc.2" } }, "sha512-FHEA1BdJkeY7hNEUFBAi91D10vGUxaeFCr7SwcRqc6xScN0oW7lgBc/s3Nb/FmKAHwVS7o+4mghGq3zyRoxWHg=="],
 
-    "@zenithbuild/compiler": ["@zenithbuild/compiler@0.9.0-rc.1", "", { "optionalDependencies": { "@zenithbuild/compiler-darwin-arm64": "0.9.0-rc.1", "@zenithbuild/compiler-darwin-x64": "0.9.0-rc.1", "@zenithbuild/compiler-linux-x64": "0.9.0-rc.1", "@zenithbuild/compiler-win32-x64": "0.9.0-rc.1" } }, "sha512-9baMXCqoaDQIV9lU+CkitcODZS/I+I6gjeIkp3f15haunmqjWvHOS7NFI+ehaUtBiy29U3FzOiuBslXJXK0I6Q=="],
+    "@zenithbuild/compiler": ["@zenithbuild/compiler@0.9.0-rc.2", "", { "optionalDependencies": { "@zenithbuild/compiler-darwin-arm64": "0.9.0-rc.2", "@zenithbuild/compiler-darwin-x64": "0.9.0-rc.2", "@zenithbuild/compiler-linux-x64": "0.9.0-rc.2", "@zenithbuild/compiler-win32-x64": "0.9.0-rc.2" } }, "sha512-JlMWZO3PUwu7m5FdXXazmTjaf4eV/awK37ahmN+JnAnJ86w19Z/AXwhDgSEu5NOV3JYEkP3dDqUzdfWCqdFdXg=="],
 
-    "@zenithbuild/compiler-darwin-arm64": ["@zenithbuild/compiler-darwin-arm64@0.9.0-rc.1", "", { "os": "darwin", "cpu": "arm64" }, "sha512-FaC4U+a4zWGt3YdRS2ohZluZgBCRY1Ha3QpBHbbRXKZ2esIRvfbDbv9izoiU7Ck3EVnzr2+awFop7kkzH0yXnw=="],
+    "@zenithbuild/compiler-darwin-arm64": ["@zenithbuild/compiler-darwin-arm64@0.9.0-rc.2", "", { "os": "darwin", "cpu": "arm64" }, "sha512-efzi9vvSwJxtWvSnWJbWWR3jeP5IchbImYCbktSIkniY0jTw5/mVOY8ufDSXKt3ylcORPdGdN+IjmyC8dwdRMw=="],
 
-    "@zenithbuild/compiler-darwin-x64": ["@zenithbuild/compiler-darwin-x64@0.9.0-rc.1", "", { "os": "darwin", "cpu": "x64" }, "sha512-xAW20Gt1Ut+57ztCegXgrQf8LgNpCRBBbFrqB/neGECM28F6wVcHfa5ssX3MMRJM8/8KG1sU7ebiP/6aMVIDgw=="],
+    "@zenithbuild/compiler-darwin-x64": ["@zenithbuild/compiler-darwin-x64@0.9.0-rc.2", "", { "os": "darwin", "cpu": "x64" }, "sha512-BzIpCanx9h8EXTYPLD53Wf7ANaUTuy7WudyENQfGehJoRBmf3ihGyWLPn2/uMJRa5IWg+1A5PTUjVsi53QfSng=="],
 
-    "@zenithbuild/compiler-linux-x64": ["@zenithbuild/compiler-linux-x64@0.9.0-rc.1", "", { "os": "linux", "cpu": "x64" }, "sha512-JxyIQeg+rSBg4ZBZ0Qt3MxXKe+YVz8AF82Xtsv7vmhp3zEv+VQgKhXaNW+ZLVb+WWrSIJoTvAZFmFHNdD1O9mw=="],
+    "@zenithbuild/compiler-linux-x64": ["@zenithbuild/compiler-linux-x64@0.9.0-rc.2", "", { "os": "linux", "cpu": "x64" }, "sha512-65uBsA8LBXc3P2Bi52Xfjx2jPxpTHwiWxr1VLgkQcLfaT6PDaCwaWBy8GAjTelSo5du51x7EiSR8RrXzlKePXg=="],
 
-    "@zenithbuild/compiler-win32-x64": ["@zenithbuild/compiler-win32-x64@0.9.0-rc.1", "", { "os": "win32", "cpu": "x64" }, "sha512-StxxexvhI6W+N3DtIEB74oQM8E7X7BZvKv1F1NjM8jaX+U0UDX3pNA1w1Onuwq9eNswPH1IgtCAqFI+HWJX6OA=="],
+    "@zenithbuild/compiler-win32-x64": ["@zenithbuild/compiler-win32-x64@0.9.0-rc.2", "", { "os": "win32", "cpu": "x64" }, "sha512-3lyyYJDPgWrFtsjqtkZYqwsfPdLSVCQI+QxNCLQMFSm3R8Wmb4a0Yn/58Bi2HGcmTxEBLq4fRl8x04kHwQ/Y9Q=="],
 
-    "@zenithbuild/core": ["@zenithbuild/core@0.9.0-rc.1", "", { "dependencies": { "@zenithbuild/bundler": "0.9.0-rc.1", "@zenithbuild/cli": "0.9.0-rc.1", "@zenithbuild/compiler": "0.9.0-rc.1", "@zenithbuild/router": "0.9.0-rc.1", "@zenithbuild/runtime": "0.9.0-rc.1" }, "bin": { "zenith": "bin/zenith.js" } }, "sha512-m9j310Mszh5ebHPQ4jRzKL13kZu3c3rG2buKGgnAGJYl3nw1VJXamTkfeRa0v8CXARyj6CrVUASiRUp077/FNQ=="],
+    "@zenithbuild/core": ["@zenithbuild/core@0.9.0-rc.2", "", { "dependencies": { "@zenithbuild/bundler": "0.9.0-rc.2", "@zenithbuild/cli": "0.9.0-rc.2", "@zenithbuild/compiler": "0.9.0-rc.2", "@zenithbuild/router": "0.9.0-rc.2", "@zenithbuild/runtime": "0.9.0-rc.2" }, "bin": { "zenith": "bin/zenith.js" } }, "sha512-YC1Ytrtm3LVuMa5dm5hSLUzbDzBppF3YC4YTPUBofOQBg8T4MFvYFeW8fvoWPqU0xHJnet5dMR8kDUjUagUr4A=="],
 
-    "@zenithbuild/router": ["@zenithbuild/router@0.9.0-rc.1", "", {}, "sha512-wQgdPBdLIH3sDiavI23g5v5xRh0AkSc6YyX3LL9EpOUkgW2Dldx1io5tGCrpBCCd/A5Jdv6wtS/UynpFl5adTg=="],
+    "@zenithbuild/router": ["@zenithbuild/router@0.9.0-rc.2", "", {}, "sha512-VAxbl1m3TLFlIlDqx5nW7kmrC/2c4i90YfE8bf9J2EDC9jRNYPu4kYBmHM+Kh+AU5zdDK6EXumbV9GIefFsnwA=="],
 
-    "@zenithbuild/runtime": ["@zenithbuild/runtime@0.9.0-rc.1", "", {}, "sha512-NcRF4gkrgDUTAlbuxJ6A22qx0hdqHlIuNJ00Yd36X6vNzcHfo/VOJJrrljwwaq6lKS3Z9bK3sz5IPAEbdi7VLQ=="],
+    "@zenithbuild/runtime": ["@zenithbuild/runtime@0.9.0-rc.2", "", {}, "sha512-TooVRHca8oh0DtVQ/OAJsoW1kXTx9PhB7KQ8XmY8EhbWbW/qiGFq8NDDAcqLoMb0DSL9taajbVmi5u2T39MKDg=="],
 
     "abbrev": ["abbrev@3.0.1", "", {}, "sha512-AO2ac6pjRB3SJmGJo+v5/aK6Omggp6fsLrs6wN9bd35ulu4cCwaAU9+7ZhXjeqHVkaHThLuzH0nZr0YpCDhygg=="],
 
