@@ -215,6 +215,8 @@ zenMount((ctx) => {
 
 <div
   ref={loaderRef}
+  role="main"
+  aria-label="Site introduction"
   data-home-intro-root={introEnabled ? "true" : undefined}
   data-intro-loader="true"
   data-intro-phase={introPhase}

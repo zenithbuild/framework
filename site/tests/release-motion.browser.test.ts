@@ -64,10 +64,15 @@ describe("release motion in a browser", () => {
         await page.reload();
         const skip = page.getByRole("button", { name: "Skip intro" });
         await skip.waitFor();
+        expect(await page.getByRole("main").count()).toBe(1);
+        const intro = page.getByRole("main", { name: "Site introduction" });
+        expect(await intro.getByRole("button", { name: "Skip intro" }).count()).toBe(1);
         await skip.focus();
         if (method === "button") await skip.click();
         else await page.keyboard.press("Escape");
         await done();
+        expect(await intro.count()).toBe(0);
+        expect(await page.getByRole("main").count()).toBe(1);
         expect(await page.locator("main").getAttribute("inert")).toBeNull();
         expect(await page.locator("main").evaluate((main) => main === document.activeElement)).toBe(true);
         expect(await page.getByRole("link", { name: "Zenith home" }).first().isVisible()).toBe(true);

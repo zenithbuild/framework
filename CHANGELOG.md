@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 - The site builds with the published RC2 framework, which includes the CLI fix previously applied by a site patch.
+- The homepage intro exposes its skip control inside a main landmark while the page content is hidden.
 
 ## [0.9.0-rc.2] - 2026-12-04
 
