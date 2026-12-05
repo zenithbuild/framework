@@ -6,18 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
-### Changed
+## [0.9.0-rc.2] - 2026-12-04
 
-- Qualify the integrated SSR fixes and packaged component support together in the 0.9.0-rc.2 candidate.
-
-- Rebuild the site to the approved v1 design: new nav and footer, a Home with the compile-panel hero, a four-stage pipeline, Why Zenith and a closing CTA, plus `/performance` (launch card only, no scores yet), `/how-it-works/compiler`, and a parked `/showcase` that is noindex and left out of nav, footer and search. The Home has no preloader. The hero H1 is the LCP element, and first-paint styles stay static so layout does not shift before hydration (JUD-138, JUD-139, JUD-140, JUD-141, JUD-142, JUD-143, JUD-144, JUD-145, JUD-146, JUD-147, JUD-148, JUD-149).
-
-## [0.9.0-rc.2] - Unreleased
+### Added
 
 - Apps can import exported `.zen` files from installed packages, including aliased components, nested components, and package-owned TypeScript helpers.
-- Component helpers keep their own import bindings when multiple components share a page. Compiled names use project-relative identities, and semicolonless imports preserve whitespace inside script literals.
-- Controlled input, textarea, select, checkbox, and option bindings update live form properties after user edits. The public IR schema lists ref bindings.
-- The site generates Markdown for each public guide and both plain-text documentation indexes. Updated dependency locks pass the framework and site advisory gate.
+- The site serves Markdown for each public guide and both plain-text documentation indexes.
+
+### Fixed
+
+- Component helpers retain their import bindings when multiple instances share a page. Compiler identifiers use project-relative paths, and semicolonless imports preserve whitespace inside script literals.
+- Controlled fields update their live values and checked or selected state after user edits. The public IR schema includes ref bindings.
+- Interactive server-rendered pages include supported data-bound text and attributes in the initial response. Deleted routes disappear from development build output.
+- The CLI installs the TypeScript compiler it uses for packaged components. Candidate and site lockfiles pass the dependency advisory gate.
+- The homepage comparison exposes four list items. The documentation reader uses the layout's main landmark and preserves document scrolling.
+
+### Changed
+
+- Rebuild the site to the approved v1 design: new nav and footer, a Home with the compile-panel hero, a four-stage pipeline, Why Zenith and a closing CTA, plus `/performance` (launch card only, no scores yet), `/how-it-works/compiler`, and a parked `/showcase` that is noindex and left out of nav, footer and search. The Home has no preloader. The hero H1 is the LCP element, and first-paint styles stay static so layout does not shift before hydration (JUD-138, JUD-139, JUD-140, JUD-141, JUD-142, JUD-143, JUD-144, JUD-145, JUD-146, JUD-147, JUD-148, JUD-149).
 
 ## [0.9.0-rc.1] - 2026-11-22
 
