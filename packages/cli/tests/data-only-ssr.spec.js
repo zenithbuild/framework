@@ -35,9 +35,9 @@ describe('router-disabled request data SSR', () => {
         await writeFile(join(root, 'pages', 'index.zen'), [
             '<script server lang="ts">',
             'export const guard = async (ctx) => ctx.url.searchParams.has("deny") ? ctx.deny(403) : ctx.url.searchParams.has("redirect") ? ctx.redirect("/login", 307) : ctx.allow();',
-            'export const load = async (ctx) => ctx.data({ title: ctx.url.searchParams.get("title") || "default", count: 3 });',
+            'export const load = async (ctx) => ctx.data({ title: ctx.url.searchParams.get("title") || "default", count: 3, body: "<p>Read this article</p>" });',
             '</script>',
-            '<main><h1 title={data.title}>Hello {data.title}!</h1><p>{data.count + 1}</p></main>'
+            '<main><h1 title={data.title}>Hello {data.title}!</h1><p>{data.count + 1}</p><article unsafeHTML={data.body}></article></main>'
         ].join('\n'));
         await cli(['build'], root);
         const entry = await import(pathToFileURL(join(root, 'dist', 'index.js')).href);
@@ -66,6 +66,7 @@ describe('router-disabled request data SSR', () => {
                 }
                 expect(document.querySelector('h1').textContent).toBe(`Hello ${title}!`);
             }
+            expect(new JSDOM(await (await fetch(origin)).text()).window.document.querySelector('article p')?.textContent).toBe('Read this article');
             expect((await fetch(`${origin}/?deny`)).status).toBe(403);
             const redirected = await fetch(`${origin}/?redirect`, { redirect: 'manual' });
             expect(redirected.status).toBe(307);

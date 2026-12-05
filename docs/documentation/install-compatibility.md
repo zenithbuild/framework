@@ -148,3 +148,5 @@ For debugging or CI pinning, the CLI accepts direct binary overrides:
 - `ZENITH_BUNDLER_BIN=/abs/path/to/zenith-bundler`
 
 The CLI prefers those overrides first, then the matching platform package, then legacy binaries from older installs, then monorepo workspace fallbacks.
+
+For existing applications, see [Migrate from Zenith 0.8](/docs/getting-started/migrate-from-0-8). Package configuration and optional image processing are documented in the [core API](/docs/api/core) and [image API](/docs/api/image).

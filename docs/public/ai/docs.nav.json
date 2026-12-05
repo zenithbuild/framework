@@ -72,6 +72,17 @@
           "status": "canonical",
           "prerequisites": [],
           "source_path": "documentation/getting-started/build-and-preview.md"
+        },
+        {
+          "slug": "getting-started/migrate-from-0-8",
+          "title": "Migrate from Zenith 0.8",
+          "label": "Migrate from Zenith 0.8",
+          "url": "/docs/getting-started/migrate-from-0-8",
+          "order": 7,
+          "level": null,
+          "status": "canonical",
+          "prerequisites": [],
+          "source_path": "documentation/getting-started/migrate-from-0-8.md"
         }
       ]
     },
@@ -596,6 +607,94 @@
           "status": "canonical",
           "prerequisites": [],
           "source_path": "documentation/reference/markers.md"
+        },
+        {
+          "slug": "api/overview",
+          "title": "Framework API reference",
+          "label": "Framework API reference",
+          "url": "/docs/api/overview",
+          "order": 90,
+          "level": null,
+          "status": "canonical",
+          "prerequisites": [],
+          "source_path": "documentation/api/overview.md"
+        },
+        {
+          "slug": "api/bundler",
+          "title": "@zenithbuild/bundler API",
+          "label": "@zenithbuild/bundler API",
+          "url": "/docs/api/bundler",
+          "order": 100,
+          "level": null,
+          "status": "canonical",
+          "prerequisites": [],
+          "source_path": "documentation/api/bundler.md"
+        },
+        {
+          "slug": "api/cli",
+          "title": "@zenithbuild/cli API",
+          "label": "@zenithbuild/cli API",
+          "url": "/docs/api/cli",
+          "order": 101,
+          "level": null,
+          "status": "canonical",
+          "prerequisites": [],
+          "source_path": "documentation/api/cli.md"
+        },
+        {
+          "slug": "api/compiler",
+          "title": "@zenithbuild/compiler API",
+          "label": "@zenithbuild/compiler API",
+          "url": "/docs/api/compiler",
+          "order": 102,
+          "level": null,
+          "status": "canonical",
+          "prerequisites": [],
+          "source_path": "documentation/api/compiler.md"
+        },
+        {
+          "slug": "api/core",
+          "title": "@zenithbuild/core API",
+          "label": "@zenithbuild/core API",
+          "url": "/docs/api/core",
+          "order": 103,
+          "level": null,
+          "status": "canonical",
+          "prerequisites": [],
+          "source_path": "documentation/api/core.md"
+        },
+        {
+          "slug": "api/image",
+          "title": "@zenithbuild/image API",
+          "label": "@zenithbuild/image API",
+          "url": "/docs/api/image",
+          "order": 104,
+          "level": null,
+          "status": "canonical",
+          "prerequisites": [],
+          "source_path": "documentation/api/image.md"
+        },
+        {
+          "slug": "api/router",
+          "title": "@zenithbuild/router API",
+          "label": "@zenithbuild/router API",
+          "url": "/docs/api/router",
+          "order": 105,
+          "level": null,
+          "status": "canonical",
+          "prerequisites": [],
+          "source_path": "documentation/api/router.md"
+        },
+        {
+          "slug": "api/runtime",
+          "title": "@zenithbuild/runtime API",
+          "label": "@zenithbuild/runtime API",
+          "url": "/docs/api/runtime",
+          "order": 106,
+          "level": null,
+          "status": "canonical",
+          "prerequisites": [],
+          "source_path": "documentation/api/runtime.md"
         }
       ]
     },
@@ -799,6 +898,7 @@
     "/docs/getting-started/first-page",
     "/docs/getting-started/development-workflow",
     "/docs/getting-started/build-and-preview",
+    "/docs/getting-started/migrate-from-0-8",
     "/docs/zenith-contract",
     "/docs/contracts/dsl-syntax",
     "/docs/components/components-props-and-slots",
@@ -843,6 +943,14 @@
     "/docs/guides/common-mistakes",
     "/docs/guides/troubleshooting",
     "/docs/reference/markers",
+    "/docs/api/overview",
+    "/docs/api/bundler",
+    "/docs/api/cli",
+    "/docs/api/compiler",
+    "/docs/api/core",
+    "/docs/api/image",
+    "/docs/api/router",
+    "/docs/api/runtime",
     "/docs/guides/deployment-targets",
     "/docs/reactivity/controlled-uncontrolled-components",
     "/docs/contracts/props-contract",

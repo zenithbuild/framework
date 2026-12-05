@@ -47,3 +47,7 @@ The generated project includes:
 ## Where to Go Next
 
 Continue with [Project Structure](/docs/getting-started/project-structure), then build [Your First Page](/docs/getting-started/first-page).
+
+Find module import paths and signatures in the [Framework API reference](/docs/api/overview).
+
+Already using Zenith 0.8? Follow [Migrate from Zenith 0.8](/docs/getting-started/migrate-from-0-8) to rehearse the upgrade on the published candidate.

@@ -25,7 +25,8 @@ describe("public documentation inventory", () => {
     const entries = await discoverLocalDocumentationEntries();
     const loaderFiles = entries.map((entry) => String(entry.sourcePath).replace("docs/documentation/", "")).sort();
 
-    expect(publicFiles).toHaveLength(66);
+    expect(publicFiles).toHaveLength(75);
+    expect(publicFiles).toContain("api/overview.md");
     expect(loaderFiles).toEqual(publicFiles);
     expect(publicFiles).not.toContain("_inventory.md");
     expect(existsSync(resolve(siteRoot, "content/docs"))).toBe(false);
@@ -54,14 +55,15 @@ describe("reader-first documentation order", () => {
       "/docs/getting-started/first-page",
       "/docs/getting-started/development-workflow",
       "/docs/getting-started/build-and-preview",
+      "/docs/getting-started/migrate-from-0-8",
     ]);
   });
 
   test("previous and next cross section boundaries without loops", async () => {
-    const source = await loadDocumentationPageSource({ slug: "build-and-preview", sectionSlug: "getting-started" });
+    const source = await loadDocumentationPageSource({ slug: "migrate-from-0-8", sectionSlug: "getting-started" });
     expect(source.document).not.toBeNull();
     const view = createDocumentationViewModel(source.document!, source.sections, source.sourceMode);
-    expect(view.previous?.path).toBe("/docs/getting-started/development-workflow");
+    expect(view.previous?.path).toBe("/docs/getting-started/build-and-preview");
     expect(view.next?.path).toBe("/docs/zenith-contract");
     expect(view.next?.path).not.toBe(source.document?.path);
   });

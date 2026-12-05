@@ -62,3 +62,5 @@ Canonical source: `packages/cli/CLI_CONTRACT.md`.
 See also:
 - [HMR V1 Contract](/docs/contracts/hmr-v1-contract)
 - [Deployment Targets Guide](/docs/guides/deployment-targets)
+
+For the JavaScript entry points behind these commands, see the [CLI API](/docs/api/cli). Tool authors can also consult the [compiler API](/docs/api/compiler) and [bundler API](/docs/api/bundler).

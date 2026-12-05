@@ -147,6 +147,33 @@ describe('hydrate() marker contract', () => {
         expect(container.querySelector('section').innerHTML).toBe('<strong>unsafe</strong>');
     });
 
+    test('keeps matching server prose on initial bind and applies later updates', async () => {
+        const initial = '<p>Read<br />this first</p>';
+        const article = '<article data-zx-unsafeHTML="0">';
+        container.innerHTML = article + initial + '</article>' + article + '<p>Stale</p></article>';
+        const [first, second] = container.querySelectorAll('article');
+        const paragraph = first.firstChild;
+        const body = signal(initial);
+        hydrate({
+            ir_version: 1,
+            root: container,
+            expressions: [{ marker_index: 0, fn_index: 0, signal_indices: [0] }],
+            markers: [{ index: 0, kind: 'attr', selector: '[data-zx-unsafeHTML="0"]', attr: 'unsafeHTML' }],
+            events: [],
+            state_values: [body],
+            state_keys: ['body'],
+            signals: [{ id: 0, kind: 'signal', state_index: 0 }],
+            expr_fns: [({ signalMap }) => signalMap.get(0).get()]
+        });
+
+        expect(first.firstChild).toBe(paragraph);
+        expect(second.innerHTML).toBe('<p>Read<br>this first</p>');
+        body.set('<p>Updated</p>');
+        await new Promise(resolve => queueMicrotask(resolve));
+        expect(first.innerHTML).toBe('<p>Updated</p>');
+        expect(second.innerHTML).toBe('<p>Updated</p>');
+    });
+
     test('resolves signal-backed literal expressions with .get() (ThemeToggle shape)', () => {
         container.innerHTML = '<button data-zx-e="0"></button>';
         const isDark = signal(false);

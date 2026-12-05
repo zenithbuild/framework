@@ -1,3 +1,4 @@
+import type { Route } from "playwright";
 import { startSiteDevServer } from "./helpers/dev-server";
 import { describe, expect, test } from "bun:test";
 
@@ -19,6 +20,37 @@ describe("documentation reader path", () => {
     page.on("console", (message) => { if (message.type() === "error") errors.push(`${page.url()} :: ${message.text()}`); });
 
     try {
+      const firstVisit = await browser.newPage({ javaScriptEnabled: false });
+      try {
+        const direct = await firstVisit.goto(origin + "/docs/getting-started/migrate-from-0-8");
+        expect(direct?.status()).toBe(200);
+        const article = firstVisit.locator("article[data-docs-article]");
+        expect(await article.getByRole("heading", { name: "Verify the application" }).count()).toBe(1);
+        expect(await article.getByRole("link", { name: "Image API" }).getAttribute("href")).toBe("/docs/api/image");
+        expect(await article.locator("pre").first().textContent()).toContain("npm ci");
+        const before = await article.textContent();
+        let allowScripts!: () => void;
+        const gate = new Promise<void>((resolve) => { allowScripts = resolve; });
+        const waitForScripts = async (route: Route) => {
+          if (route.request().resourceType() === "script") await gate;
+          await route.continue();
+        };
+        await page.route("**/*", waitForScripts);
+        let paragraph;
+        try {
+          await page.goto(origin + "/docs/getting-started/migrate-from-0-8", { waitUntil: "commit" });
+          paragraph = await page.locator("article[data-docs-article] p").first().elementHandle();
+        } finally {
+          allowScripts();
+        }
+        await page.locator("[data-docs-sidebar] a[aria-current='page']").waitFor();
+        expect(await page.locator("article[data-docs-article]").textContent()).toBe(before);
+        expect(await paragraph.evaluate((node) => node === document.querySelector("article[data-docs-article] p"))).toBe(true);
+        await page.unroute("**/*", waitForScripts);
+      } finally {
+        await firstVisit.close();
+      }
+
       const indexResponse = await page.goto(`${origin}/docs`, { waitUntil: "load" });
       expect(indexResponse?.status()).toBe(200);
       await page.waitForFunction(() => document.querySelectorAll("[data-docs-section-card]").length === 8);
@@ -42,6 +74,7 @@ describe("documentation reader path", () => {
         "/docs/getting-started/first-page",
         "/docs/getting-started/development-workflow",
         "/docs/getting-started/build-and-preview",
+        "/docs/getting-started/migrate-from-0-8",
         "/docs/zenith-contract",
       ];
       await page.goto(`${origin}${readerPath[0]}`, { waitUntil: "load" });
@@ -86,8 +119,8 @@ describe("documentation reader path", () => {
       await page.reload({ waitUntil: "load" });
       expect(page.url()).toBe(`${origin}/docs/zenith-contract`);
       await page.goBack();
-      await page.waitForURL(`${origin}/docs/getting-started/build-and-preview`);
-      expect(page.url()).toBe(`${origin}/docs/getting-started/build-and-preview`);
+      await page.waitForURL(`${origin}/docs/getting-started/migrate-from-0-8`);
+      expect(page.url()).toBe(`${origin}/docs/getting-started/migrate-from-0-8`);
 
       const sectionRoutes = [
         "/docs/routing/pages-layouts-and-dynamic-routes",
