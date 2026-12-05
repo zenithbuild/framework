@@ -26,6 +26,10 @@ The package pages list exported modules, function parameters, return types, and 
 
 Inside a `.zen` file, compiler-provided declarations have their own authoring rules. For example, use `ref<T>()` for a DOM node and `on:click={handler}` for an event. To protect a route, return the authorization result from its server `guard(ctx)`. [Primitives and Patterns](/docs/reference/primitives-patterns) · [Server Data API](/docs/reference/server-data-api)
 
+## TypeScript support in RC2
+
+The 0.9.0-rc.2 packages ship declaration files alongside 23 of their 25 JavaScript entry points. For `@zenithbuild/compiler` and `@zenithbuild/router/template`, use the signatures in this reference when working in TypeScript. Those two entry points ship JavaScript without a matching declaration file.
+
 ## Writing build tools
 
 | Task | Package reference |

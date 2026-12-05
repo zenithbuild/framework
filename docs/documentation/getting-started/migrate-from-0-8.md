@@ -74,7 +74,7 @@ For example, align the second route’s imports with the first route.
 + import "./overrides.css";
 ```
 
-The documented core configuration imports continue to work. A tool that copied configuration logic out of CLI internals can use `@zenithbuild/core/config`; the Node file loader is available from `@zenithbuild/core/config/node`.
+The documented core configuration imports continue to work. A tool that copied configuration logic out of CLI internals can import its configuration helpers from `@zenithbuild/core/config`. Node tools can load a configuration file through `@zenithbuild/core/config/node`.
 
 ## Verify the application
 
