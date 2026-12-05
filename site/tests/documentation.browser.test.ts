@@ -1,3 +1,4 @@
+import type { Route } from "playwright";
 import { startSiteDevServer } from "./helpers/dev-server";
 import { describe, expect, test } from "bun:test";
 
@@ -28,9 +29,24 @@ describe("documentation reader path", () => {
         expect(await article.getByRole("link", { name: "Image API" }).getAttribute("href")).toBe("/docs/api/image");
         expect(await article.locator("pre").first().textContent()).toContain("npm ci");
         const before = await article.textContent();
-        await page.goto(origin + "/docs/getting-started/migrate-from-0-8");
+        let allowScripts!: () => void;
+        const gate = new Promise<void>((resolve) => { allowScripts = resolve; });
+        const waitForScripts = async (route: Route) => {
+          if (route.request().resourceType() === "script") await gate;
+          await route.continue();
+        };
+        await page.route("**/*", waitForScripts);
+        let paragraph;
+        try {
+          await page.goto(origin + "/docs/getting-started/migrate-from-0-8", { waitUntil: "commit" });
+          paragraph = await page.locator("article[data-docs-article] p").first().elementHandle();
+        } finally {
+          allowScripts();
+        }
         await page.locator("[data-docs-sidebar] a[aria-current='page']").waitFor();
         expect(await page.locator("article[data-docs-article]").textContent()).toBe(before);
+        expect(await paragraph.evaluate((node) => node === document.querySelector("article[data-docs-article] p"))).toBe(true);
+        await page.unroute("**/*", waitForScripts);
       } finally {
         await firstVisit.close();
       }

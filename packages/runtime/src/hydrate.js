@@ -235,10 +235,28 @@ function _hydrateMarkers(context) {
             expressions[marker.index],
             marker
         );
-        _applyMarkerValue(nodes, marker, value);
+        // Keep focus and selection in a server-rendered article on the initial
+        // bind. Later reactive updates still use the full set of marker nodes.
+        const isHtmlBinding = marker.kind === 'attr' && String(marker.attr).toLowerCase() === 'unsafehtml' && typeof value === 'string';
+        const initialNodes = isHtmlBinding
+            ? Array.from(nodes).filter(node => !_matchesServerArticle(node, value))
+            : nodes;
+        _applyMarkerValue(initialNodes, marker, value);
     }
 
     return { markerByIndex, markerNodesByIndex };
+}
+
+function _matchesServerArticle(node, html) {
+    if (node.localName !== 'article' || node.namespaceURI !== 'http://www.w3.org/1999/xhtml' || !node.firstChild) return false;
+    const current = node.innerHTML;
+    if (current === html) return true;
+    // HTML serialization normalizes forms such as <br />. Use the same parsing
+    // context in an inert template document to avoid activating a second tree.
+    const inertDocument = node.ownerDocument.createElement('template').content.ownerDocument;
+    const comparison = inertDocument.createElement('article');
+    comparison.innerHTML = html;
+    return comparison.innerHTML === current;
 }
 
 function _renderMarker(context, index) {

@@ -26,6 +26,7 @@
     },
   },
   "patchedDependencies": {
+    "@zenithbuild/runtime@0.9.0-rc.2": "patches/@zenithbuild%2Fruntime@0.9.0-rc.2.patch",
     "@zenithbuild/cli@0.9.0-rc.2": "patches/@zenithbuild%2Fcli@0.9.0-rc.2.patch",
   },
   "overrides": {

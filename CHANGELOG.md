@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
-- Public documentation articles render their supported rich text in the first HTML response. The website carries the reader fix for its pinned RC2 dependency.
+- Public documentation articles render their supported rich text in the first HTML response. Hydration reuses matching article nodes so readers keep their place and text selection. The website backports these fixes to its pinned RC2 packages.
 - Add a source-generated [API reference](docs/documentation/api/overview.md) for the seven framework packages and a [migration guide from 0.8](docs/documentation/getting-started/migrate-from-0-8.md).
 
 - The npm starter installs dependencies when npm forwards the user's configured lifecycle-script allowlist into the new project.
