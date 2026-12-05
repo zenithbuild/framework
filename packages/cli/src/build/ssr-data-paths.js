@@ -1,6 +1,6 @@
 import { loadTypeScriptApi } from './compiler-runtime.js';
 
-const SAFE_ATTRS = new Set(['alt', 'aria-label', 'content', 'datetime', 'href', 'rel', 'title']);
+const PROJECTED_ATTRS = new Set(['alt', 'aria-label', 'content', 'datetime', 'href', 'rel', 'title', 'unsafehtml']);
 const blocked = new Set(['__proto__', 'prototype', 'constructor']);
 const identifier = /^[A-Za-z_$][\w$]*$/;
 
@@ -59,7 +59,7 @@ export function collectInteractiveDataBindings(ir) {
     const rows = [];
     const bindings = new Map((ir.expression_bindings || []).map((binding) => [binding.marker_index, binding]));
     for (const marker of ir.marker_bindings || []) {
-        if (marker.kind !== 'text' && !(marker.kind === 'attr' && SAFE_ATTRS.has(marker.attr))) continue;
+        if (marker.kind !== 'text' && !(marker.kind === 'attr' && PROJECTED_ATTRS.has(String(marker.attr).toLowerCase()))) continue;
         const binding = bindings.get(marker.index);
         if (!binding || binding.signal_index != null || binding.scoped_data_key || binding.component_instance != null) continue;
         let expr = String(binding.compiled_expr || binding.literal || '').trim();

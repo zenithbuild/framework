@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { collectInteractiveDataBindings } from './ssr-data-paths.js';
 
@@ -15,7 +16,8 @@ export async function writeSsrBindingPlans(distDir, envelopes) {
             continue;
         }
         const bindings = new Map((ir.expression_bindings || []).map((binding) => [binding.marker_index, binding]));
-        const rows = [];
+        const rows = collectInteractiveDataBindings(ir).filter(({ marker }) =>
+            marker.kind === 'attr' && String(marker.attr).toLowerCase() === 'unsafehtml');
         for (const marker of ir.marker_bindings || []) {
             if (!['text', 'attr'].includes(marker.kind)) continue;
             if (marker.kind === 'attr' && ['unsafehtml', 'data-zenith-image', 'style'].includes(String(marker.attr).toLowerCase())) continue;
@@ -29,5 +31,11 @@ export async function writeSsrBindingPlans(distDir, envelopes) {
     }
     const dir = join(distDir, '_zenith');
     await mkdir(dir, { recursive: true });
-    await writeFile(join(dir, 'ssr-bindings.json'), `${JSON.stringify(plans)}\n`);
+    const temporary = join(dir, 'ssr-bindings-' + randomUUID() + '.tmp');
+    try {
+        await writeFile(temporary, `${JSON.stringify(plans)}\n`);
+        await rename(temporary, join(dir, 'ssr-bindings.json'));
+    } finally {
+        await rm(temporary, { force: true });
+    }
 }

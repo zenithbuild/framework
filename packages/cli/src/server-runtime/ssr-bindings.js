@@ -56,6 +56,7 @@ export async function materializeSsrBindings({ html, planPath, routePath, payloa
         if (error.code === 'ENOENT') return html; // Older artifacts have no plan.
         throw error;
     }
+    const richText = [];
     const routeData = payload?.route && payload?.scoped ? payload.route : payload;
     for (const { marker, expression, scopedDataKey, path } of plans[routePath] || []) {
         const data = scopedDataKey ? payload?.scoped?.[scopedDataKey] || {} : routeData;
@@ -63,6 +64,10 @@ export async function materializeSsrBindings({ html, planPath, routePath, payloa
             let value = data;
             for (const key of path) {
                 value = value != null && Object.hasOwn(value, key) ? value[key] : undefined;
+            }
+            if (marker.kind === 'attr' && String(marker.attr).toLowerCase() === 'unsafehtml') {
+                if (typeof value === 'string' && value) richText.push({ marker, value });
+                continue;
             }
             if (typeof value !== 'string' && typeof value !== 'number') continue;
             if (marker.attr === 'href' && !/^(?:https?:\/\/|mailto:|tel:|\/(?!\/)|[?#])/i.test(String(value).trim())) continue;
@@ -74,6 +79,10 @@ export async function materializeSsrBindings({ html, planPath, routePath, payloa
         const evaluate = new Function('data', 'ssr', 'ssr_data', 'params', '__ctx', `"use strict"; return (${expression});`);
         const value = evaluate(data, data, data, params, { ssrData: data, params });
         html = applyMarker(html, marker, value);
+    }
+    if (richText.length) {
+        const { materializePassiveBindings } = await import('./passive-html.js');
+        return materializePassiveBindings(html, richText);
     }
     return html;
 }

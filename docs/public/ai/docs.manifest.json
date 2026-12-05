@@ -11,7 +11,7 @@
         "title": "Getting Started",
         "summary": "",
         "order": 1,
-        "count": 6
+        "count": 7
       },
       {
         "slug": "core-concepts",
@@ -46,7 +46,7 @@
         "title": "Build and Tooling",
         "summary": "",
         "order": 6,
-        "count": 10
+        "count": 18
       },
       {
         "slug": "deployment",
@@ -209,6 +209,32 @@
         "Start Here"
       ],
       "doc_order": 6,
+      "level": null,
+      "hidden": false,
+      "prerequisites": []
+    },
+    {
+      "kind": "doc",
+      "slug": "getting-started/migrate-from-0-8",
+      "title": "Migrate from Zenith 0.8",
+      "status": "canonical",
+      "tags": [
+        "migration",
+        "install",
+        "compatibility"
+      ],
+      "source_path": "documentation/getting-started/migrate-from-0-8.md",
+      "url": "/docs/getting-started/migrate-from-0-8",
+      "category": "getting-started",
+      "category_title": "Getting Started",
+      "category_order": 1,
+      "category_path": [
+        "getting-started"
+      ],
+      "category_titles": [
+        "Start Here"
+      ],
+      "doc_order": 7,
       "level": null,
       "hidden": false,
       "prerequisites": []
@@ -1373,6 +1399,206 @@
         "Reference"
       ],
       "doc_order": 10,
+      "level": null,
+      "hidden": false,
+      "prerequisites": []
+    },
+    {
+      "kind": "doc",
+      "slug": "api/overview",
+      "title": "Framework API reference",
+      "status": "canonical",
+      "tags": [
+        "api",
+        "reference"
+      ],
+      "source_path": "documentation/api/overview.md",
+      "url": "/docs/api/overview",
+      "category": "build-and-tooling",
+      "category_title": "Build and Tooling",
+      "category_order": 6,
+      "category_path": [
+        "api"
+      ],
+      "category_titles": [
+        "API"
+      ],
+      "doc_order": 90,
+      "level": null,
+      "hidden": false,
+      "prerequisites": []
+    },
+    {
+      "kind": "doc",
+      "slug": "api/bundler",
+      "title": "@zenithbuild/bundler API",
+      "status": "canonical",
+      "tags": [
+        "api",
+        "reference"
+      ],
+      "source_path": "documentation/api/bundler.md",
+      "url": "/docs/api/bundler",
+      "category": "build-and-tooling",
+      "category_title": "Build and Tooling",
+      "category_order": 6,
+      "category_path": [
+        "api"
+      ],
+      "category_titles": [
+        "API"
+      ],
+      "doc_order": 100,
+      "level": null,
+      "hidden": false,
+      "prerequisites": []
+    },
+    {
+      "kind": "doc",
+      "slug": "api/cli",
+      "title": "@zenithbuild/cli API",
+      "status": "canonical",
+      "tags": [
+        "api",
+        "reference"
+      ],
+      "source_path": "documentation/api/cli.md",
+      "url": "/docs/api/cli",
+      "category": "build-and-tooling",
+      "category_title": "Build and Tooling",
+      "category_order": 6,
+      "category_path": [
+        "api"
+      ],
+      "category_titles": [
+        "API"
+      ],
+      "doc_order": 101,
+      "level": null,
+      "hidden": false,
+      "prerequisites": []
+    },
+    {
+      "kind": "doc",
+      "slug": "api/compiler",
+      "title": "@zenithbuild/compiler API",
+      "status": "canonical",
+      "tags": [
+        "api",
+        "reference"
+      ],
+      "source_path": "documentation/api/compiler.md",
+      "url": "/docs/api/compiler",
+      "category": "build-and-tooling",
+      "category_title": "Build and Tooling",
+      "category_order": 6,
+      "category_path": [
+        "api"
+      ],
+      "category_titles": [
+        "API"
+      ],
+      "doc_order": 102,
+      "level": null,
+      "hidden": false,
+      "prerequisites": []
+    },
+    {
+      "kind": "doc",
+      "slug": "api/core",
+      "title": "@zenithbuild/core API",
+      "status": "canonical",
+      "tags": [
+        "api",
+        "reference"
+      ],
+      "source_path": "documentation/api/core.md",
+      "url": "/docs/api/core",
+      "category": "build-and-tooling",
+      "category_title": "Build and Tooling",
+      "category_order": 6,
+      "category_path": [
+        "api"
+      ],
+      "category_titles": [
+        "API"
+      ],
+      "doc_order": 103,
+      "level": null,
+      "hidden": false,
+      "prerequisites": []
+    },
+    {
+      "kind": "doc",
+      "slug": "api/image",
+      "title": "@zenithbuild/image API",
+      "status": "canonical",
+      "tags": [
+        "api",
+        "reference"
+      ],
+      "source_path": "documentation/api/image.md",
+      "url": "/docs/api/image",
+      "category": "build-and-tooling",
+      "category_title": "Build and Tooling",
+      "category_order": 6,
+      "category_path": [
+        "api"
+      ],
+      "category_titles": [
+        "API"
+      ],
+      "doc_order": 104,
+      "level": null,
+      "hidden": false,
+      "prerequisites": []
+    },
+    {
+      "kind": "doc",
+      "slug": "api/router",
+      "title": "@zenithbuild/router API",
+      "status": "canonical",
+      "tags": [
+        "api",
+        "reference"
+      ],
+      "source_path": "documentation/api/router.md",
+      "url": "/docs/api/router",
+      "category": "build-and-tooling",
+      "category_title": "Build and Tooling",
+      "category_order": 6,
+      "category_path": [
+        "api"
+      ],
+      "category_titles": [
+        "API"
+      ],
+      "doc_order": 105,
+      "level": null,
+      "hidden": false,
+      "prerequisites": []
+    },
+    {
+      "kind": "doc",
+      "slug": "api/runtime",
+      "title": "@zenithbuild/runtime API",
+      "status": "canonical",
+      "tags": [
+        "api",
+        "reference"
+      ],
+      "source_path": "documentation/api/runtime.md",
+      "url": "/docs/api/runtime",
+      "category": "build-and-tooling",
+      "category_title": "Build and Tooling",
+      "category_order": 6,
+      "category_path": [
+        "api"
+      ],
+      "category_titles": [
+        "API"
+      ],
+      "doc_order": 106,
       "level": null,
       "hidden": false,
       "prerequisites": []

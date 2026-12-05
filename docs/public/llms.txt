@@ -10,6 +10,7 @@ Start here (ordered):
   - /docs/getting-started/first-page
   - /docs/getting-started/development-workflow
   - /docs/getting-started/build-and-preview
+  - /docs/getting-started/migrate-from-0-8
 - Core Concepts:
   - /docs/zenith-contract
   - /docs/contracts/dsl-syntax
@@ -59,6 +60,14 @@ Start here (ordered):
   - /docs/guides/common-mistakes
   - /docs/guides/troubleshooting
   - /docs/reference/markers
+  - /docs/api/overview
+  - /docs/api/bundler
+  - /docs/api/cli
+  - /docs/api/compiler
+  - /docs/api/core
+  - /docs/api/image
+  - /docs/api/router
+  - /docs/api/runtime
 - Deployment:
   - /docs/guides/deployment-targets
 - Advanced:

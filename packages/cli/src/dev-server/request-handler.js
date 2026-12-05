@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { renderDevPage } from './render-page.js';
 import { extname, join, relative } from 'node:path';
 import { appLocalRedirectLocation, imageEndpointPath, routeCheckPath, stripBasePath } from '../base-path.js';
 import { readRequestBodyBuffer } from '../request-body.js';
@@ -6,7 +7,6 @@ import { buildResourceResponseDescriptor } from '../resource-response.js';
 import { clientFacingRouteMessage, logServerException } from '../server-error.js';
 import {
     executeServerRoute,
-    injectSsrPayload,
     resolveWithinDist,
     toStaticFilePath
 } from '../preview.js';
@@ -430,22 +430,10 @@ export function createDevRequestHandler(options) {
                 }
             }
 
-            let content = await readFileForRequest(filePath, 'utf8');
-            if (resolved.matched) {
-                content = await (await getImageApi()).materializeImageMarkup({
-                    html: content,
-                    payload: buildSession.getImageRuntimePayload(),
-                    imageMaterialization: Array.isArray(resolved.route?.image_materialization)
-                        ? resolved.route.image_materialization
-                        : []
-                });
-            }
-            if (ssrPayload) {
-                content = injectSsrPayload(content, ssrPayload);
-            }
-            if (!IMAGE_RUNTIME_TAG_RE.test(content)) {
-                content = (await getImageApi()).injectImageRuntimePayload(content, buildSession.getImageRuntimePayload());
-            }
+            const content = await renderDevPage({
+                html: await readFileForRequest(filePath, 'utf8'), resolved, ssrPayload,
+                outDir, getImageApi, buildSession, imageRuntimeTag: IMAGE_RUNTIME_TAG_RE,
+            });
             res.writeHead(Number.isInteger(routeExecution?.status) ? routeExecution.status : 200, appendSetCookieHeaders({
                 'Content-Type': 'text/html'
             }, Array.isArray(routeExecution?.setCookies) ? routeExecution.setCookies : []));

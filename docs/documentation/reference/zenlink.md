@@ -48,3 +48,5 @@ The site wrapper keeps these surfaces on plain anchors for now:
 - same-page hash links
 - cross-route deep-hash links such as `/docs#routing`
 - internal routes outside the proven route-entry set
+
+The [router API](/docs/api/router) lists the component props, navigation functions, and route events.

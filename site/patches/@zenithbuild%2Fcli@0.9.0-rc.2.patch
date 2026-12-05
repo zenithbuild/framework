@@ -1,0 +1,265 @@
+diff --git a/dist/build/ssr-binding-plans.js b/dist/build/ssr-binding-plans.js
+index ed8a67be401b88c634ee4ce612aa837ac9ecf3b6..c4dd3374ed9396c903f9eec79262667d143a1992 100644
+--- a/dist/build/ssr-binding-plans.js
++++ b/dist/build/ssr-binding-plans.js
+@@ -1,4 +1,5 @@
+-import { mkdir, writeFile } from 'node:fs/promises';
++import { randomUUID } from 'node:crypto';
++import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
+ import { join } from 'node:path';
+ import { collectInteractiveDataBindings } from './ssr-data-paths.js';
+ // Preserve compiler-owned marker identity in a private sidecar. Client code is
+@@ -16,7 +17,7 @@ export async function writeSsrBindingPlans(distDir, envelopes) {
+             continue;
+         }
+         const bindings = new Map((ir.expression_bindings || []).map((binding) => [binding.marker_index, binding]));
+-        const rows = [];
++        const rows = collectInteractiveDataBindings(ir).filter(({ marker }) => marker.kind === 'attr' && String(marker.attr).toLowerCase() === 'unsafehtml');
+         for (const marker of ir.marker_bindings || []) {
+             if (!['text', 'attr'].includes(marker.kind))
+                 continue;
+@@ -35,5 +36,12 @@ export async function writeSsrBindingPlans(distDir, envelopes) {
+     }
+     const dir = join(distDir, '_zenith');
+     await mkdir(dir, { recursive: true });
+-    await writeFile(join(dir, 'ssr-bindings.json'), `${JSON.stringify(plans)}\n`);
++    const temporary = join(dir, 'ssr-bindings-' + randomUUID() + '.tmp');
++    try {
++        await writeFile(temporary, `${JSON.stringify(plans)}\n`);
++        await rename(temporary, join(dir, 'ssr-bindings.json'));
++    }
++    finally {
++        await rm(temporary, { force: true });
++    }
+ }
+diff --git a/dist/build/ssr-data-paths.js b/dist/build/ssr-data-paths.js
+index 1a44f6fab9a86eed6e55a09e5d857e3b56559727..3fa7a3ceac9061878ca296c17cbb8222c7cedc47 100644
+--- a/dist/build/ssr-data-paths.js
++++ b/dist/build/ssr-data-paths.js
+@@ -1,5 +1,5 @@
+ import { loadTypeScriptApi } from './compiler-runtime.js';
+-const SAFE_ATTRS = new Set(['alt', 'aria-label', 'content', 'datetime', 'href', 'rel', 'title']);
++const PROJECTED_ATTRS = new Set(['alt', 'aria-label', 'content', 'datetime', 'href', 'rel', 'title', 'unsafehtml']);
+ const blocked = new Set(['__proto__', 'prototype', 'constructor']);
+ const identifier = /^[A-Za-z_$][\w$]*$/;
+ function member(owner, name) {
+@@ -70,7 +70,7 @@ export function collectInteractiveDataBindings(ir) {
+     const rows = [];
+     const bindings = new Map((ir.expression_bindings || []).map((binding) => [binding.marker_index, binding]));
+     for (const marker of ir.marker_bindings || []) {
+-        if (marker.kind !== 'text' && !(marker.kind === 'attr' && SAFE_ATTRS.has(marker.attr)))
++        if (marker.kind !== 'text' && !(marker.kind === 'attr' && PROJECTED_ATTRS.has(String(marker.attr).toLowerCase())))
+             continue;
+         const binding = bindings.get(marker.index);
+         if (!binding || binding.signal_index != null || binding.scoped_data_key || binding.component_instance != null)
+diff --git a/dist/dev-build-session/session.js b/dist/dev-build-session/session.js
+index 6a3f8d66db372f0d4e5c8707d0f17de36e4fcbcd..ab8b4578d5834310d2f36a8d7503b8c320f846ff 100644
+--- a/dist/dev-build-session/session.js
++++ b/dist/dev-build-session/session.js
+@@ -106,7 +106,10 @@ export function createDevBuildSession(options) {
+             const bundleFiles = await collectBundleFiles(outDir);
+             await pruneRetiredBundleFiles(outDir, previousBundleFiles, bundleFiles);
+             previousBundleFiles = bundleFiles;
+-            await writeSsrBindingPlans(outDir, orderedEnvelopes);
++            const allPages = bundlerOptions.fastPath
++                ? orderEnvelopes(pageManifestEntries(), resolvedPagesDir, state.envelopeByFile)
++                : orderedEnvelopes;
++            await writeSsrBindingPlans(outDir, allPages || orderedEnvelopes);
+         }, { envelopes: orderedEnvelopes.length });
+         await startupProfile.measureAsync('rewrite_soft_navigation_base_path', () => rewriteSoftNavigationHrefBasePathInHtmlFiles(outDir, basePath));
+         const assets = await startupProfile.measureAsync('collect_assets', () => collectAssets(outDir));
+diff --git a/dist/dev-server/render-page.js b/dist/dev-server/render-page.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..601a984322051208d2fedfd5785a9424bafaaa6f
+--- /dev/null
++++ b/dist/dev-server/render-page.js
+@@ -0,0 +1,22 @@
++import { join } from 'node:path';
++import { materializeSsrBindings } from '../server-runtime/ssr-bindings.js';
++import { injectSsrPayload } from '../preview/payload.js';
++export async function renderDevPage({ html, resolved, ssrPayload, outDir, getImageApi, buildSession, imageRuntimeTag }) {
++    if (resolved.matched) {
++        const entries = resolved.route?.image_materialization;
++        html = await (await getImageApi()).materializeImageMarkup({
++            html, payload: buildSession.getImageRuntimePayload(), imageMaterialization: Array.isArray(entries) ? entries : [],
++        });
++    }
++    if (ssrPayload) {
++        html = await materializeSsrBindings({
++            html, payload: ssrPayload, params: resolved.params, routePath: resolved.route.path,
++            planPath: join(outDir, '_zenith', 'ssr-bindings.json'),
++        });
++        html = injectSsrPayload(html, ssrPayload);
++    }
++    if (!imageRuntimeTag.test(html)) {
++        html = (await getImageApi()).injectImageRuntimePayload(html, buildSession.getImageRuntimePayload());
++    }
++    return html;
++}
+diff --git a/dist/dev-server/request-handler.js b/dist/dev-server/request-handler.js
+index ad27a9d82d6834fdab13708ce0bfe97ca6d1ca89..62a38f61cfb2a14e66b080bbc21c30bb922cb6cd 100644
+--- a/dist/dev-server/request-handler.js
++++ b/dist/dev-server/request-handler.js
+@@ -1,10 +1,11 @@
+ import { readFile } from 'node:fs/promises';
++import { renderDevPage } from './render-page.js';
+ import { extname, join, relative } from 'node:path';
+ import { appLocalRedirectLocation, imageEndpointPath, routeCheckPath, stripBasePath } from '../base-path.js';
+ import { readRequestBodyBuffer } from '../request-body.js';
+ import { buildResourceResponseDescriptor } from '../resource-response.js';
+ import { clientFacingRouteMessage, logServerException } from '../server-error.js';
+-import { executeServerRoute, injectSsrPayload, resolveWithinDist, toStaticFilePath } from '../preview.js';
++import { executeServerRoute, resolveWithinDist, toStaticFilePath } from '../preview.js';
+ import { resolveRequestRoute } from '../server/resolve-request-route.js';
+ import { respondWithDevBuildError } from './build-error-response.js';
+ import { handleRouteCheckRequest } from './route-check.js';
+@@ -374,22 +375,10 @@ export function createDevRequestHandler(options) {
+                     ssrPayload = result.data;
+                 }
+             }
+-            let content = await readFileForRequest(filePath, 'utf8');
+-            if (resolved.matched) {
+-                content = await (await getImageApi()).materializeImageMarkup({
+-                    html: content,
+-                    payload: buildSession.getImageRuntimePayload(),
+-                    imageMaterialization: Array.isArray(resolved.route?.image_materialization)
+-                        ? resolved.route.image_materialization
+-                        : []
+-                });
+-            }
+-            if (ssrPayload) {
+-                content = injectSsrPayload(content, ssrPayload);
+-            }
+-            if (!IMAGE_RUNTIME_TAG_RE.test(content)) {
+-                content = (await getImageApi()).injectImageRuntimePayload(content, buildSession.getImageRuntimePayload());
+-            }
++            const content = await renderDevPage({
++                html: await readFileForRequest(filePath, 'utf8'), resolved, ssrPayload,
++                outDir, getImageApi, buildSession, imageRuntimeTag: IMAGE_RUNTIME_TAG_RE,
++            });
+             res.writeHead(Number.isInteger(routeExecution?.status) ? routeExecution.status : 200, appendSetCookieHeaders({
+                 'Content-Type': 'text/html'
+             }, Array.isArray(routeExecution?.setCookies) ? routeExecution.setCookies : []));
+diff --git a/dist/server-output.js b/dist/server-output.js
+index 61372e7a66b0977b090010633bad52c2ce4b5d6b..78d0eda322e90853663d72acbc9dfdf63a632fd3 100644
+--- a/dist/server-output.js
++++ b/dist/server-output.js
+@@ -10,6 +10,7 @@ import { writeServerModulePackage } from './server-module-output.js';
+ const GLOBAL_MIDDLEWARE_MODULE = 'global-middleware/entry.js';
+ const SCOPED_SERVER_DATA_LOWERING_HELPER_UNAVAILABLE = '[Zenith:ScopedServerData] Server-output lowering helper is unavailable. Run the CLI build step before packaging scoped server data modules.';
+ const SERVER_RUNTIME_FILES = [
++    { from: new URL('./server-runtime/passive-html.js', import.meta.url), to: 'runtime/passive-html.js' },
+     { from: new URL('./server-runtime/ssr-bindings.js', import.meta.url), to: 'runtime/ssr-bindings.js' },
+     {
+         from: new URL('./server-runtime/route-render.js', import.meta.url),
+diff --git a/dist/server-runtime/passive-html.js b/dist/server-runtime/passive-html.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d15677c3744c259f4830988063b826cb31b0ef3
+--- /dev/null
++++ b/dist/server-runtime/passive-html.js
+@@ -0,0 +1,71 @@
++import { parse, parseFragment, serialize } from 'parse5';
++
++const htmlNamespace = 'http://www.w3.org/1999/xhtml';
++const prose = new Set('a blockquote br button code del em figcaption figure h1 h2 h3 h4 h5 h6 hr img li ol p pre span strong table tbody td th thead tr ul'.split(' '));
++
++function allowedAttribute(tag, { name, value, namespace }) {
++    if (namespace) return false;
++    if (name === 'href' && tag === 'a' || name === 'src' && tag === 'img') {
++        if (!value || /[\\\u0000-\u001f\u007f]/.test(value) || value.trim().startsWith('//')) return false;
++        try {
++            const { protocol } = new URL(value, 'https://example.invalid/');
++            return protocol === 'https:' || protocol === 'http:' || tag === 'a' && protocol === 'mailto:';
++        } catch {
++            return false;
++        }
++    }
++    if (name === 'class' || name === 'title' || name === 'aria-label') return true;
++    if (name === 'id') return /^h[1-6]$/.test(tag) && /^[a-z0-9][a-z0-9_-]*$/.test(value);
++    if (name === 'type' && tag === 'button') return value === 'button';
++    if (tag === 'img' && name === 'alt') return true;
++    if (tag === 'img' && name === 'loading') return value === 'lazy' || value === 'eager';
++    if (name === 'start' && tag === 'ol' || tag === 'img' && (name === 'width' || name === 'height')) return /^\d+$/.test(value);
++    return /^data-(?!zen|zx)[a-z][a-z0-9-]*$/.test(name);
++}
++
++// Validate the parsed tree before serializing. Browser-only markup keeps its
++// existing hydration behavior. Serialized text and attributes stay in HTML context.
++function passiveContent(host, value) {
++    const fragment = parseFragment(host, value);
++    const pending = fragment.childNodes.map(node => ({ node, depth: 1 }));
++    while (pending.length) {
++        const { node, depth } = pending.pop();
++        if (depth > 128) return ''; // Bound the depth passed to the recursive HTML serializer.
++        if (node.nodeName === '#text') continue;
++        if (node.namespaceURI !== htmlNamespace || !prose.has(node.tagName)) return '';
++        if (!node.attrs.every(attr => allowedAttribute(node.tagName, attr))) return '';
++        if (node.tagName === 'button' && !node.attrs.some(attr => attr.name === 'type')) return '';
++        for (const child of node.childNodes) pending.push({ node: child, depth: depth + 1 });
++    }
++    return serialize(fragment);
++}
++
++export function materializePassiveBindings(html, bindings) {
++    const values = new Map();
++    for (const { marker, value } of bindings) {
++        // The compiler gives each unsafeHTML host its own attribute marker.
++        const match = /^\[data-zx-unsafehtml=["'](\d+)["']\]$/i.exec(marker.selector);
++        if (match) values.set(match[1], value);
++    }
++    if (!values.size || !/<article[\s>]/i.test(html)) return html;
++    const document = parse(html, { sourceCodeLocationInfo: true });
++    const pending = [document];
++    const inserts = [];
++    while (pending.length) {
++        const node = pending.pop();
++        for (const child of node.childNodes || []) pending.push(child);
++        if (node.namespaceURI !== htmlNamespace || node.tagName !== 'article' || node.childNodes.length) continue;
++        const marker = node.attrs.find(attr => attr.name === 'data-zx-unsafehtml');
++        const value = marker && values.get(marker.value);
++        const { startTag, endTag } = node.sourceCodeLocation || {};
++        if (!value || !startTag || !endTag || startTag.endOffset !== endTag.startOffset) continue;
++        const body = passiveContent(node, value);
++        if (body) inserts.push({ offset: startTag.endOffset, body });
++    }
++    // Work from the end so offsets refer to the original shell. The shell itself
++    // is never reserialized, and article content cannot introduce binding targets.
++    for (const { offset, body } of inserts.sort((a, b) => b.offset - a.offset)) {
++        html = html.slice(0, offset) + body + html.slice(offset);
++    }
++    return html;
++}
+diff --git a/dist/server-runtime/ssr-bindings.js b/dist/server-runtime/ssr-bindings.js
+index d06b0060a7fd7a73818d212e7283f5e6a84a9063..4966f3622edc3c04147dd2afe67ff8f29d5e2042 100644
+--- a/dist/server-runtime/ssr-bindings.js
++++ b/dist/server-runtime/ssr-bindings.js
+@@ -63,6 +63,7 @@ export async function materializeSsrBindings({ html, planPath, routePath, payloa
+             return html; // Older artifacts have no plan.
+         throw error;
+     }
++    const richText = [];
+     const routeData = payload?.route && payload?.scoped ? payload.route : payload;
+     for (const { marker, expression, scopedDataKey, path } of plans[routePath] || []) {
+         const data = scopedDataKey ? payload?.scoped?.[scopedDataKey] || {} : routeData;
+@@ -71,6 +72,11 @@ export async function materializeSsrBindings({ html, planPath, routePath, payloa
+             for (const key of path) {
+                 value = value != null && Object.hasOwn(value, key) ? value[key] : undefined;
+             }
++            if (marker.kind === 'attr' && String(marker.attr).toLowerCase() === 'unsafehtml') {
++                if (typeof value === 'string' && value)
++                    richText.push({ marker, value });
++                continue;
++            }
+             if (typeof value !== 'string' && typeof value !== 'number')
+                 continue;
+             if (marker.attr === 'href' && !/^(?:https?:\/\/|mailto:|tel:|\/(?!\/)|[?#])/i.test(String(value).trim()))
+@@ -84,5 +90,9 @@ export async function materializeSsrBindings({ html, planPath, routePath, payloa
+         const value = evaluate(data, data, data, params, { ssrData: data, params });
+         html = applyMarker(html, marker, value);
+     }
++    if (richText.length) {
++        const { materializePassiveBindings } = await import('./passive-html.js');
++        return materializePassiveBindings(html, richText);
++    }
+     return html;
+ }

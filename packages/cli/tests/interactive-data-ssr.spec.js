@@ -25,10 +25,10 @@ function compileFixture() {
     };
 }
 
-test('interactive plans only project immutable scalar bindings and never execute setup', () => {
+test('interactive plans only project immutable data paths and never execute setup', () => {
     const fixture = compileFixture();
     expect(collectInteractiveDataBindings(fixture).map(({ path }) => path)).toEqual([
-        ['metadata', 'title'], ['metadata', 'title'], ['link'], ['items', '0', 'name'], ['nested'],
+        ['metadata', 'title'], ['metadata', 'title'], ['link'], ['markup'], ['items', '0', 'name'], ['nested'],
     ]);
     expect(collectInteractiveDataBindings({ ...fixture, has_scoped_server_data: true })).toEqual([]);
 });

@@ -172,9 +172,12 @@ export function createDevBuildSession(options) {
             async () => {
                 await injectImageMaterializationIntoRouterManifest(outDir, orderedEnvelopes);
                 const bundleFiles = await collectBundleFiles(outDir);
-        await pruneRetiredBundleFiles(outDir, previousBundleFiles, bundleFiles);
-        previousBundleFiles = bundleFiles;
-        await writeSsrBindingPlans(outDir, orderedEnvelopes);
+                await pruneRetiredBundleFiles(outDir, previousBundleFiles, bundleFiles);
+                previousBundleFiles = bundleFiles;
+                const allPages = bundlerOptions.fastPath
+                    ? orderEnvelopes(pageManifestEntries(), resolvedPagesDir, state.envelopeByFile)
+                    : orderedEnvelopes;
+                await writeSsrBindingPlans(outDir, allPages || orderedEnvelopes);
             },
             { envelopes: orderedEnvelopes.length }
         );

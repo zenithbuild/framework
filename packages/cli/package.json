@@ -28,7 +28,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && node ./scripts/copy-framework-components.mjs && node -e \"const fs=require('fs');if(fs.existsSync('dist/index.js')) fs.chmodSync('dist/index.js',0o755)\"",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && bun ./scripts/build-passive-html.mjs && node ./scripts/copy-framework-components.mjs && node -e \"const fs=require('fs');if(fs.existsSync('dist/index.js')) fs.chmodSync('dist/index.js',0o755)\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:deployment-smoke": "bun run build && node --experimental-vm-modules $(node -e \"const path=require('node:path');const pkg=require.resolve('jest/package.json');process.stdout.write(path.join(path.dirname(pkg),'bin/jest.js'))\") --config jest.config.js --forceExit --runInBand tests/adapter-platform-static.spec.js tests/adapter-platform-server.spec.js tests/adapter-platform-node.spec.js tests/server-output-contract.spec.js tests/manifest-contract.spec.js",
     "test": "bun run build && node --experimental-vm-modules $(node -e \"const path=require('node:path');const pkg=require.resolve('jest/package.json');process.stdout.write(path.join(path.dirname(pkg),'bin/jest.js'))\") --config jest.config.js --forceExit --runInBand",
@@ -49,7 +49,8 @@
     "jest": "^30.2.0",
     "jest-environment-jsdom": "^30.2.0",
     "@zenithbuild/image": "0.9.0-rc.2",
-    "@zenithbuild/core": "0.9.0-rc.2"
+    "@zenithbuild/core": "0.9.0-rc.2",
+    "parse5": "7.3.0"
   },
   "private": false
 }
