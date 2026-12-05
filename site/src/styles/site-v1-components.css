@@ -10,16 +10,19 @@
     text-transform: uppercase;
     color: var(--muted-foreground);
   }
+  .v1-route-title {
+    @apply font-heading text-[clamp(2.5rem,13.34vw,3.25rem)] font-semibold leading-none tracking-[-0.03em] md:text-[64px];
+  }
   .v1-h2 {
     font-family: var(--zen-font-heading);
-    font-size: 28px;
+    font-size: 32px;
     font-weight: 600;
-    line-height: 32px;
+    line-height: 36px;
     letter-spacing: -0.01em;
     color: var(--foreground);
   }
   @media (min-width: 768px) {
-    .v1-h2 { font-size: 40px; line-height: 44px; }
+    .v1-h2 { font-size: 48px; line-height: 52px; letter-spacing: -0.02em; }
   }
   .v1-h3 {
     font-family: var(--zen-font-heading);
@@ -108,8 +111,9 @@
 }
 
 .perf-tab {
+  position: relative;
   display: inline-flex;
-  min-height: 44px;
+  min-height: 32px;
   align-items: center;
   border: 1px solid transparent;
   border-radius: 9999px;
@@ -118,5 +122,15 @@
   font-weight: 500;
   color: var(--muted-foreground);
 }
+.perf-tab::after { content: ""; position: absolute; inset: -6px 0; }
 .perf-tab[aria-selected="true"] { border-color: var(--border); background: var(--background); color: var(--foreground); }
 .v1-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.v1-compact-actions .v1-button { @apply relative min-h-10 px-4 text-sm; }
+.v1-compact-actions .v1-button-primary { @apply min-h-[38px] border-0; }
+.v1-compact-actions .v1-button::after { content: ""; position: absolute; inset: -3px 0; }
+@media (max-width: 767px) {
+  .v1-closing-actions .v1-button { @apply relative min-h-10 px-4 text-sm; }
+  .v1-closing-actions .v1-button-primary { @apply min-h-[38px] border-0; }
+  .v1-closing-actions .v1-button::after { content: ""; position: absolute; inset: -3px 0; }
+}

@@ -25,13 +25,13 @@ describe("documentation visual restoration contract", () => {
     expect(source).toContain('data-docs-shell="true"');
     expect(source).toContain('id="app"');
     expect(source).toContain("<ReaderToc");
-    expect(source).toContain("max-w-7xl");
-    expect(source).toContain("xl:grid-cols-[15rem_minmax(0,1fr)_13rem]");
+    expect(source).toContain("max-w-[1344px]");
+    expect(source).toContain("xl:grid-cols-[280px_minmax(0,1fr)_220px]");
     expect(source).toContain("sticky top-28");
     expect(source).not.toContain("Source truth");
     expect(source).not.toContain("Docs record");
     expect(source).toContain("unsafeHTML={documentationView.htmlRendered}");
-    expect(source).not.toContain("sidebarHtml");
+    expect(source).toContain("unsafeHTML={documentationRenderSidebar()}");
     expect(source).not.toContain("headingsHtml");
   });
 

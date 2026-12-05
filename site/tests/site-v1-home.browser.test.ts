@@ -68,8 +68,7 @@ describe("v1 Home interactions", () => {
       expect(await page.locator("[data-pipeline-root='true']").getAttribute("data-active-stage")).toBe("build");
       expect(await page.locator("#pipeline-panel-build").isVisible()).toBe(true);
 
-      // The Round 2 steps keep the recorded terminal output available on demand.
-      await page.getByText("View terminal output", { exact: true }).click();
+      // The recorded terminal is visible with six lines before expansion.
       const toggle = page.locator("[data-log-toggle='true']");
       expect(await toggle.getAttribute("aria-expanded")).toBe("false");
       expect(await page.locator("[data-log-extra='true']").first().isVisible()).toBe(false);

@@ -43,7 +43,9 @@ describe("documentation reader path", () => {
         } finally {
           allowScripts();
         }
-        await page.locator("[data-docs-sidebar] a[aria-current='page']").waitFor();
+        const currentLink = page.locator("[data-docs-sidebar] details[open] a[aria-current='page']");
+        await currentLink.waitFor();
+        expect(await currentLink.getAttribute("href")).toBe("/docs/getting-started/migrate-from-0-8");
         expect(await page.locator("article[data-docs-article]").textContent()).toBe(before);
         expect(await paragraph.evaluate((node) => node === document.querySelector("article[data-docs-article] p"))).toBe(true);
         await page.unroute("**/*", waitForScripts);
@@ -188,12 +190,11 @@ describe("documentation reader path", () => {
           bodySize: Number.parseFloat(getComputedStyle(document.querySelector(".docs-richtext")!).fontSize),
         };
       });
-      expect(desktopLayout.layoutWidth).toBeLessThanOrEqual(1280);
-      expect(desktopLayout.sidebarWidth).toBeGreaterThan(180);
-      expect(desktopLayout.sidebarWidth).toBeLessThan(300);
+      expect(desktopLayout.layoutWidth).toBe(1344);
+      expect(desktopLayout.sidebarWidth).toBe(280);
       expect(desktopLayout.articleWidth).toBeGreaterThan(480);
       expect(desktopLayout.articleWidth).toBeLessThan(720);
-      expect(desktopLayout.railWidth).toBeLessThan(220);
+      expect(desktopLayout.railWidth).toBe(220);
       expect(desktopLayout.separated).toBe(true);
       expect(desktopLayout.richContentContained).toBe(true);
       expect(desktopLayout.titleSize).toBeGreaterThanOrEqual(48);
@@ -219,6 +220,11 @@ describe("documentation reader path", () => {
       await page.keyboard.press("Enter");
       expect(await sectionsToggle.getAttribute("aria-expanded")).toBe("true");
       expect(await page.locator("[data-docs-sidebar]").isVisible()).toBe(true);
+      const group = page.locator("[data-docs-sidebar] details:not([open])").first();
+      const groupLabel = await group.locator("summary").textContent();
+      await group.locator("summary").click();
+      expect(await page.locator("[data-docs-sidebar] details[open] summary").allTextContents()).toContain(groupLabel!);
+      await sectionsToggle.focus();
       await page.keyboard.press("Enter");
       expect(await page.locator("[data-docs-sidebar]").isVisible()).toBe(false);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
