@@ -30,6 +30,7 @@ zenMount((ctx) => {
   const win = zenWindow();
   if (!win) return;
   shortcut = /Mac|iPhone|iPad/i.test(win.navigator.platform) ? "⌘K" : "Ctrl K";
+  if (triggerScope !== "global") return;
   const off = zenOn(win, "keydown", (e: KeyboardEvent) => {
     const target = e.target as HTMLElement | null;
     const typing = target?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName || "");

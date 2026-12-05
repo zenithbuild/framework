@@ -2,10 +2,10 @@
    docs reader shell; unlayered so it overrides the older .docs-richtext component rules. */
 [data-docs-shell] .docs-richtext h2 {
   margin-top: 40px; border-top: 0; padding-top: 0;
-  font-family: var(--font-heading); font-size: 32px; line-height: 40px; font-weight: 600;
+  font-family: var(--font-heading); font-size: 32px; line-height: 36px; font-weight: 600;
   letter-spacing: -0.02em; text-transform: none; color: var(--foreground);
 }
-@media (min-width: 768px) { [data-docs-shell] .docs-richtext h2 { font-size: 36px; line-height: 44px; } }
+@media (min-width: 768px) { [data-docs-shell] .docs-richtext h2 { font-size: 48px; line-height: 52px; } }
 [data-docs-shell] .docs-richtext h3 { font-size: 22px; line-height: 30px; text-transform: none; }
 [data-docs-shell] .docs-richtext p, [data-docs-shell] .docs-richtext li { font-size: 16px; line-height: 26px; color: var(--foreground); }
 
@@ -53,3 +53,29 @@
 .content-richtext pre code { @apply bg-transparent p-0 text-code-fg; }
 
 [data-blog-cover]:not(:has(img[src])) { display: none; }
+
+[data-docs-shell] .docs-richtext > :first-child { margin-top: 0; }
+.docs-section-groups summary {
+  @apply flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-[15px] leading-[18px] text-foreground;
+}
+.docs-section-groups summary::-webkit-details-marker { display: none; }
+.docs-section-groups summary::after { content: "▸"; @apply text-[13px] text-muted-foreground; }
+.docs-section-groups details[open] > summary { @apply font-medium; }
+.docs-section-groups details[open] > summary::after { content: "▾"; }
+.docs-section-link { @apply block rounded-lg py-1.5 pl-6 pr-3 text-sm leading-5 text-muted-foreground hover:text-foreground; }
+.docs-section-link[aria-current="page"] { @apply bg-brand-purple-soft font-medium text-primary; }
+.docs-mobile-bar [data-search-trigger] { @apply min-h-[34px] border-0 bg-transparent p-0 font-medium text-foreground; }
+.docs-mobile-bar [data-search-trigger] span { @apply inline; }
+.docs-mobile-bar [data-search-trigger] :is(svg, kbd) { @apply hidden; }
+@media (max-width: 767px) {
+  .docs-breadcrumbs li[aria-current], .docs-breadcrumbs li:has(+ li[aria-current]) { display: none; }
+}
+@media (min-width: 1024px) {
+  .docs-sidebar [data-search-trigger] { @apply min-h-9; }
+}
+@media (min-width: 1280px) {
+  .docs-toc-panel > aside > p { @apply text-[13px] leading-[18px]; }
+  .docs-toc-panel > aside > div { @apply mt-2.5; }
+  .docs-toc-panel [data-reader-heading-link] { @apply min-h-[26px] border-l border-border py-[3px]; }
+  .docs-toc-panel [aria-current="location"] { @apply border-primary text-primary; }
+}
