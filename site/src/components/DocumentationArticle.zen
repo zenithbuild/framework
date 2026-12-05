@@ -120,7 +120,7 @@ function documentationRenderSidebar(): string {
     </div>
 
     <div id="app" class="w-full max-w-[44rem] min-w-0 lg:col-start-2 lg:row-start-2 xl:row-start-1">
-      <main ref={documentationArticleRegionRef} data-docs-article-region="true" data-docs-transition-phase="idle" class="min-w-0">
+      <div ref={documentationArticleRegionRef} data-docs-article-region="true" data-docs-transition-phase="idle" class="min-w-0">
         <header data-docs-article-header="true" class="pb-6">
           <nav aria-label="Breadcrumb">
             <ol class="flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground" unsafeHTML={documentationRenderBreadcrumbs()}></ol>
@@ -145,7 +145,7 @@ function documentationRenderSidebar(): string {
         <div class="mt-8 border-t border-border py-6" hidden={docsEditUrl ? undefined : true}>
           <a href={docsEditUrl} target="_blank" rel="noopener noreferrer" data-docs-edit="true" class="v1-link inline-flex min-h-11 items-center gap-2 text-[14px] font-medium">Edit this page on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
         </div>
-      </main>
+      </div>
       <DocsArticleTransition articleRegionRef={documentationArticleRegionRef} currentPath={documentationView.path} />
     </div>
   </div>

@@ -45,6 +45,7 @@ describe("documentation reader path", () => {
         "/docs/zenith-contract",
       ];
       await page.goto(`${origin}${readerPath[0]}`, { waitUntil: "load" });
+      expect(await page.locator("main").count()).toBe(1);
       await page.waitForTimeout(1_800);
       await page.evaluate(() => {
         const shell = document.querySelector<HTMLElement>("[data-docs-shell]");
