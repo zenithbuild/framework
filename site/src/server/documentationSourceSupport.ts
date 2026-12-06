@@ -222,7 +222,7 @@ function safeMarkdownUrl(value: string): boolean {
     || /^mailto:[^\s"'<>]+$/i.test(url);
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return String(value || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")

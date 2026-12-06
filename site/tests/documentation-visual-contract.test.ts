@@ -6,15 +6,11 @@ const siteRoot = resolve(import.meta.dir, "..");
 const readSource = (relativePath: string) => readFileSync(resolve(siteRoot, relativePath), "utf8");
 
 describe("documentation visual restoration contract", () => {
-  test("keeps the approved editorial landing composition", () => {
-    const source = readSource("src/pages/docs/index.zen");
-    expect(source).toContain("PageHeader");
-    expect(source).toContain('data-motion-section="docs-start"');
-    expect(source).toContain('data-motion-section="docs-foundations"');
-    expect(source).toContain('data-motion-section="docs-server"');
-    expect(source).toContain('data-motion-section="docs-delivery"');
-    expect(source).toContain('data-docs-section-grid="true"');
-    expect(source).not.toContain("sectionDirectoryHtml");
+  test("renders the docs directory in the approved reader shell", () => {
+    const index = readSource("src/pages/docs/index.zen");
+    expect(index).toContain("<DocumentationArticle view={data.view}");
+    expect(index).not.toContain("PageHeader");
+    expect(index).not.toContain("MotionController");
   });
 
   test("keeps the reader shell structured and width constrained", () => {

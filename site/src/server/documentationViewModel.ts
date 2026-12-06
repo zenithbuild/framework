@@ -49,9 +49,10 @@ export interface DocumentationViewModel {
   headings: DocumentationReaderHeading[];
   tags: string[];
   previous: DocumentationReaderLink | null;
-  next: DocumentationReaderLink | null;
+  next: DocumentationReaderLink;
 }
 
+const indexLink: DocumentationReaderLink = { path: "/docs", title: "Documentation", excerpt: "Back to the documentation index." };
 const DOCUMENTATION_EDIT_BASE = "https://github.com/zenithbuild/framework/blob/integration/v1/";
 
 /**
@@ -65,6 +66,26 @@ export function decorateDocumentationCode(html: string): string {
     + '<figcaption class="docs-code-head"><span>' + language + '</span>'
     + '<button type="button" class="docs-code-copy" data-docs-copy="true" aria-label="Copy code">Copy</button></figcaption>'
     + '<pre data-language="' + language + '">' + body + "</pre></figure>");
+}
+
+export function createDocumentationReaderSections(
+  sections: DocumentationSectionGroup[],
+  currentSectionSlug: string,
+  currentPath: string,
+): DocumentationReaderSection[] {
+  return sections.map((group) => ({
+    slug: group.section.slug,
+    title: group.section.title,
+    description: group.section.description || "",
+    current: group.section.slug === currentSectionSlug,
+    entries: group.entries.map((entry) => ({
+      path: entry.path,
+      title: entry.title,
+      sidebarLabel: entry.sidebarLabel,
+      excerpt: entry.excerpt,
+      current: entry.path === currentPath,
+    })),
+  }));
 }
 
 export function createDocumentationViewModel(
@@ -92,26 +113,14 @@ export function createDocumentationViewModel(
       { label: document.section.title, path: document.section.path, current: false },
       { label: document.title, path: document.path, current: true },
     ],
-    sections: sections.map((group) => ({
-      slug: group.section.slug,
-      title: group.section.title,
-      description: group.section.description || "",
-      current: group.section.slug === document.section.slug,
-      entries: group.entries.map((entry) => ({
-        path: entry.path,
-        title: entry.title,
-        sidebarLabel: entry.sidebarLabel,
-        excerpt: entry.excerpt,
-        current: entry.path === document.path,
-      })),
-    })),
+    sections: createDocumentationReaderSections(sections, document.section.slug, document.path),
     headings: document.headings.map((heading) => ({
       id: heading.id,
       text: heading.text,
       level: heading.level,
     })),
     tags: document.tags.map((tag) => tag.title),
-    previous: previous ? { path: previous.path, title: previous.title, excerpt: previous.excerpt } : null,
-    next: next ? { path: next.path, title: next.title, excerpt: next.excerpt } : null,
+    previous: previous ? { path: previous.path, title: previous.title, excerpt: previous.excerpt } : indexLink,
+    next: next ? { path: next.path, title: next.title, excerpt: next.excerpt } : indexLink,
   };
 }
