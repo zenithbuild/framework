@@ -39,10 +39,12 @@ describe("route transition policy", () => {
     expect(shouldUseBrandedTransition("/blog", "/blog/building-zenith-0-8")).toBe(true);
     expect(shouldUseBrandedTransition("/blog/building-zenith-0-8", "/blog")).toBe(true);
     expect(shouldUseBrandedTransition("/blog/one", "/blog/two")).toBe(true);
-    expect(shouldUseBrandedTransition("/about", "/docs")).toBe(true);
+    expect(shouldUseBrandedTransition("/performance", "/showcase")).toBe(true);
   });
 
   test("keeps docs hierarchy, hashes, external URLs, and unknown routes immediate", () => {
+    expect(shouldUseBrandedTransition("/about", "/docs")).toBe(false);
+    expect(shouldUseBrandedTransition("/docs/", "/about")).toBe(false);
     expect(shouldUseBrandedTransition("/docs", "/docs/getting-started")).toBe(false);
     expect(shouldUseBrandedTransition("/docs/getting-started", "/docs/reactivity/state")).toBe(false);
     expect(shouldUseBrandedTransition("/docs/getting-started", "/docs")).toBe(false);

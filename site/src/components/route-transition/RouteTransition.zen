@@ -9,55 +9,7 @@ import { transitionTiming } from "../transition/transitionTiming";
 import { labelHoldFor } from "../transition/transitionTiming";
 import { getTransitionIdentity, enterArtwork, exitArtwork, revealThroughOverlay } from "../transition/transitionArtwork";
 
-type RouteGroup = "home" | "marketing" | "blog-index" | "blog-article" | "docs-index" | "docs-article" | "unknown";
-
-const transitionRouteIdentities: Record<string, { group: RouteGroup; label: string }> = {
-  "/": { group: "home", label: "Home" },
-  "/performance": { group: "marketing", label: "Performance" },
-  "/how-it-works/compiler": { group: "marketing", label: "Compiler" },
-  "/showcase": { group: "marketing", label: "Showcase" },
-  "/about": { group: "marketing", label: "About" },
-  "/blog": { group: "blog-index", label: "Blog" },
-  "/blog/building-zenith-0-8": { group: "blog-article", label: "Building Zenith 0.8" },
-  "/docs": { group: "docs-index", label: "Documentation" },
-  "/docs/getting-started": { group: "docs-article", label: "Getting Started" },
-};
-
-function transitionPath(value: string) {
-  if (!value || value.includes("#") || /^(?:[a-z][a-z\d+\-.]*:|\/\/)/i.test(value)) return "";
-  const pathname = value.split("?", 1)[0];
-  if (!pathname.startsWith("/") || pathname.startsWith("//")) return "";
-  return pathname === "/" ? "/" : pathname.replace(/\/+$/, "") || "/";
-}
-
-function transitionGroup(pathValue: string): RouteGroup {
-  const path = transitionPath(pathValue);
-  const exact = transitionRouteIdentities[path];
-  if (exact) return exact.group;
-  if (/^\/blog\/[^/]+$/.test(path)) return "blog-article";
-  if (/^\/docs\/.+/.test(path)) return "docs-article";
-  return "unknown";
-}
-
-function transitionIdentity(pathValue: string) {
-  const path = transitionPath(pathValue);
-  const exact = transitionRouteIdentities[path];
-  const group = transitionGroup(path);
-  return exact || { group, label: group === "blog-article" ? "Article" : group === "docs-article" ? "Documentation" : "" };
-}
-
-function isDocsTransitionGroup(group: RouteGroup) {
-  return group === "docs-index" || group === "docs-article";
-}
-
-function shouldUseBrandedTransition(fromValue: string, toValue: string) {
-  const fromPath = transitionPath(fromValue);
-  const toPath = transitionPath(toValue);
-  const fromGroup = transitionGroup(fromPath);
-  const toGroup = transitionGroup(toPath);
-  if (!fromPath || !toPath || fromPath === toPath || fromGroup === "unknown" || toGroup === "unknown") return false;
-  return !(isDocsTransitionGroup(fromGroup) && isDocsTransitionGroup(toGroup));
-}
+import { getRouteIdentity, shouldUseBrandedTransition } from "./routeTransitionPolicy";
 
 interface ElementRef<T> { current?: T | null; }
 interface Props { currentPath: string; pageShellRef: ElementRef<HTMLElement>; }
@@ -270,7 +222,7 @@ zenMount((ctx) => {
     if (reducedMotion || !payload.navigationId || !shouldUseBrandedTransition(fromPath, toPath)) return;
     if (win.__zenithRouteTransition?.active) return;
 
-    const identity = transitionIdentity(toPath);
+    const identity = getRouteIdentity(toPath);
     destinationLabel = identity.label;
     layerLabel.textContent = identity.label;
     localNavigationId = payload.navigationId;

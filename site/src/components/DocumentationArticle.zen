@@ -16,11 +16,19 @@ const documentationArticleRef = ref<HTMLElement>();
 const documentationArticleEndRef = ref<HTMLElement>();
 const documentationArticleRegionRef = ref<HTMLElement>();
 const docsCopyLiveRef = ref<HTMLElement>();
-const docsEditUrl = documentationView.editUrl || "";
 // v1 mobile chrome (handoff "Docs article" 155:11374): a "Section › Sections" bar opens the sidebar
 // below 1024, and "On this page" is a disclosure below 1280. Both are plain disclosures (aria-expanded).
 state docsSectionsOpen = false;
 state docsTocOpen = false;
+
+zenMount(() => {
+  const article = documentationArticleRef.current;
+  if (documentationView.path !== "/docs" || !article) return;
+  // zen-allow:dom-query generated directory links live inside server-rendered prose and have no template refs.
+  for (const link of article.querySelectorAll<HTMLAnchorElement>("ul[data-docs-directory] a[href]")) {
+    link.setAttribute("data-zen-link", "true");
+  }
+});
 
 function docsToggleSections() {
   docsSectionsOpen = !docsSectionsOpen;
@@ -134,17 +142,17 @@ function documentationRenderSidebar(): string {
         <p ref={docsCopyLiveRef} data-docs-copy-live="true" aria-live="polite" class="sr-only"></p>
         <span ref={documentationArticleEndRef} data-reader-article-end="docs" class="block h-px" aria-hidden="true"></span>
 
-        <a href={documentationNext ? documentationNext.path : "/docs"} data-zen-link="true" data-docs-next-step="true" class="block rounded-[14px] border border-border-strong bg-card p-5 transition-colors hover:bg-surface-2 v1-focus">
+        <a href={documentationNext.path} data-zen-link="true" data-docs-next-step="true" class="block rounded-[14px] border border-border-strong bg-card p-5 transition-colors hover:bg-surface-2 v1-focus">
           <span class="v1-eyebrow">Next step</span>
-          <span class="mt-2 block font-heading text-[20px] font-semibold leading-7 text-primary">{documentationNext ? documentationNext.title : "Documentation"} →</span>
-          <span class="mt-2 block text-[14px] leading-6 text-muted-foreground">{documentationNext ? documentationNext.excerpt || "" : "Back to the documentation index."}</span>
+          <span class="mt-2 block font-heading text-[20px] font-semibold leading-7 text-primary">{documentationNext.title} →</span>
+          <span class="mt-2 block text-[14px] leading-6 text-muted-foreground">{documentationNext.excerpt}</span>
         </a>
         <nav aria-label="Documentation pagination" class="mt-6 flex flex-wrap gap-3">
-          <a href={documentationPrevious ? documentationPrevious.path : "/docs"} data-zen-link="true" aria-label={documentationPrevious ? "Previous: " + documentationPrevious.title : "Previous: Documentation"} class="v1-button v1-button-outline">← Previous</a>
-          <a href={documentationNext ? documentationNext.path : "/docs"} data-zen-link="true" aria-label={documentationNext ? "Next: " + documentationNext.title : "Next: Documentation"} class="v1-button v1-button-outline">Next →</a>
+          <a data-docs-previous="true" href={documentationPrevious?.path} data-zen-link="true" aria-label={documentationPrevious ? "Previous: " + documentationPrevious.title : "Previous: Documentation"} class="v1-button v1-button-outline">← Previous</a>
+          <a href={documentationNext.path} data-zen-link="true" aria-label={"Next: " + documentationNext.title} class="v1-button v1-button-outline">Next →</a>
         </nav>
-        <div class="mt-8 border-t border-border py-6 max-md:hidden" hidden={docsEditUrl ? undefined : true}>
-          <a href={docsEditUrl} target="_blank" rel="noopener noreferrer" data-docs-edit="true" class="v1-link inline-flex min-h-11 items-center gap-2 text-[14px] font-medium">Edit this page on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+        <div data-docs-edit-row="true" class="mt-8 border-t border-border py-6 max-md:hidden">
+          <a href={documentationView.editUrl} target="_blank" rel="noopener noreferrer" data-docs-edit="true" class="v1-link inline-flex min-h-11 items-center gap-2 text-[14px] font-medium">Edit this page on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
         </div>
       </div>
       <DocsArticleTransition articleRegionRef={documentationArticleRegionRef} currentPath={documentationView.path} />

@@ -15,6 +15,9 @@ export interface RouteIdentity {
 
 export const ROUTE_IDENTITIES: Record<string, RouteIdentity> = {
   "/": { path: "/", group: "home", label: "Home" },
+  "/performance": { path: "/performance", group: "marketing", label: "Performance" },
+  "/how-it-works/compiler": { path: "/how-it-works/compiler", group: "marketing", label: "Compiler" },
+  "/showcase": { path: "/showcase", group: "marketing", label: "Showcase" },
   "/about": { path: "/about", group: "marketing", label: "About" },
   "/blog": { path: "/blog", group: "blog-index", label: "Blog" },
   "/blog/building-zenith-0-8": {
@@ -64,10 +67,6 @@ export function getRouteIdentity(value: string | URL | null | undefined): RouteI
   };
 }
 
-function isDocsHierarchy(group: RouteGroup) {
-  return group === "docs-index" || group === "docs-article";
-}
-
 export function shouldUseBrandedTransition(
   fromValue: string | URL | null | undefined,
   toValue: string | URL | null | undefined,
@@ -76,6 +75,6 @@ export function shouldUseBrandedTransition(
   const to = getRouteIdentity(toValue);
   if (!from.path || !to.path || from.path === to.path) return false;
   if (from.group === "unknown" || to.group === "unknown") return false;
-  if (isDocsHierarchy(from.group) && isDocsHierarchy(to.group)) return false;
-  return true;
+  if (from.group === "docs-index" || to.group === "docs-index") return false;
+  return from.group !== "docs-article" || to.group !== "docs-article";
 }

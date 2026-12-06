@@ -83,10 +83,9 @@ describe("Zenith animation contract", () => {
     expect(motionSource.includes("querySelector")).toBe(false);
   });
 
-  test("covers every approved route with restrained motion boundaries", () => {
+  test("keeps section reveals on the editorial routes", () => {
     const routeSources = [
       "src/pages/blog/index.zen",
-      "src/pages/docs/index.zen",
       "src/pages/about/index.zen",
     ].map(readSource);
 
@@ -99,6 +98,7 @@ describe("Zenith animation contract", () => {
   test("keeps docs articles on one reader template so the router can swap only #app", () => {
     const reader = readSource("src/pages/docs/[...slug].zen");
     expect(reader).toContain("<DocumentationArticle view={data.view}");
+    expect(readSource("src/pages/docs/index.zen")).toContain("<DocumentationArticle view={data.view}");
     expect(readSource("src/pages/docs/getting-started/index.zen")).toBe("");
     const post = readSource("src/pages/blog/[slug].zen");
     expect(post).toContain("<BlogArticle post={data.post}");

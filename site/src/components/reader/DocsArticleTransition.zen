@@ -21,8 +21,8 @@ function docsTransitionPath(value: URL | null | undefined): string {
   return path;
 }
 
-function docsArticlePath(path: string): boolean {
-  return /^\/docs\/[^/]+(?:\/[^/]+)?$/.test(path);
+function docsReaderPath(path: string): boolean {
+  return path === "/docs" || /^\/docs\/[^/]+(?:\/[^/]+)?$/.test(path);
 }
 
 function docsTransitionFinishPending() {
@@ -59,7 +59,7 @@ zenMount((ctx) => {
     const payload = payloadValue as NavigationLifecyclePayload;
     const fromPath = docsTransitionPath(payload.from);
     const toPath = docsTransitionPath(payload.to);
-    if (!docsArticlePath(fromPath) || !docsArticlePath(toPath) || fromPath === toPath) return;
+    if (!docsReaderPath(fromPath) || !docsReaderPath(toPath) || fromPath === toPath) return;
     docsTransitionKill();
     docsTransitionNavigationId = payload.navigationId;
     win.__zenithDocsTransition = { navigationId: payload.navigationId, fromPath, toPath, phase: "leaving" };

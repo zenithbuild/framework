@@ -22,6 +22,20 @@ describe("documentation reader path", () => {
     try {
       const firstVisit = await browser.newPage({ javaScriptEnabled: false });
       try {
+        const index = await firstVisit.goto(origin + "/docs#routing-contract");
+        expect(index?.status()).toBe(200);
+        expect(await firstVisit.getByRole("heading", { level: 1, name: "Start Here" }).isVisible()).toBe(true);
+        const directory = firstVisit.locator("article[data-docs-article]");
+        expect(await directory.getByRole("heading", { level: 2 }).count()).toBe(8);
+        expect(await directory.locator("#routing-contract a").getAttribute("href")).toBe("/docs/contracts/routing");
+        expect(await directory.locator('a[href="/docs/api/overview"]').isVisible()).toBe(true);
+        expect(await firstVisit.locator("#section-directory-title article[data-docs-article]").count()).toBe(1);
+        expect(await firstVisit.locator("[data-docs-next-step]").getAttribute("href")).toBe("/docs/getting-started");
+        expect(await firstVisit.locator("[data-docs-previous]").isVisible()).toBe(false);
+        expect(await firstVisit.locator("[data-docs-edit]").isVisible()).toBe(false);
+        const pathsBeforeHydration = await directory.locator("li a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+        expect(new Set(pathsBeforeHydration).size).toBe(pathsBeforeHydration.length);
+        expect(pathsBeforeHydration).toContain("/docs/getting-started/migrate-from-0-8");
         const direct = await firstVisit.goto(origin + "/docs/getting-started/migrate-from-0-8");
         expect(direct?.status()).toBe(200);
         const article = firstVisit.locator("article[data-docs-article]");
@@ -55,8 +69,8 @@ describe("documentation reader path", () => {
 
       const indexResponse = await page.goto(`${origin}/docs`, { waitUntil: "load" });
       expect(indexResponse?.status()).toBe(200);
-      await page.waitForFunction(() => document.querySelectorAll("[data-docs-section-card]").length === 8);
-      expect(await page.locator("[data-docs-section-card] h4").allTextContents()).toEqual([
+      const directory = page.locator("article[data-docs-article]");
+      expect(await directory.locator("h2").allTextContents()).toEqual([
         "Getting Started",
         "Core Concepts",
         "Pages and Routing",
@@ -79,7 +93,11 @@ describe("documentation reader path", () => {
         "/docs/getting-started/migrate-from-0-8",
         "/docs/zenith-contract",
       ];
-      await page.goto(`${origin}${readerPath[0]}`, { waitUntil: "load" });
+      const firstArticle = directory.locator('a[href="/docs/getting-started"]');
+      await firstArticle.click();
+      await page.waitForURL(origin + readerPath[0]);
+      await page.waitForFunction(() => document.querySelector("[data-docs-article-region]")?.getAttribute("data-docs-transition-phase") === "idle");
+      expect(await page.locator("html[data-zenith-transition-active]").count()).toBe(0);
       expect(await page.locator("main").count()).toBe(1);
       await page.waitForTimeout(1_800);
       await page.evaluate(() => {
@@ -113,7 +131,7 @@ describe("documentation reader path", () => {
         })).toBe(true);
         expect(await page.locator("[data-docs-article-region]").getAttribute("data-docs-transition-phase")).toBe("idle");
       }
-      expect(await page.evaluate(() => (window as Window & { __zenithDocsTransitionCount?: number }).__zenithDocsTransitionCount || 0)).toBe(readerPath.length - 1);
+      expect(await page.evaluate(() => (window as Window & { __zenithDocsTransitionCount?: number }).__zenithDocsTransitionCount || 0)).toBe(readerPath.length);
       expect(errors).toEqual([]);
       const canonicalHref = await page.locator('link[rel="canonical"]').getAttribute("href");
       expect(new URL(canonicalHref || origin).pathname).toBe("/docs/zenith-contract");

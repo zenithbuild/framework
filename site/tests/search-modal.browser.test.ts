@@ -15,7 +15,7 @@ describe("Global search", () => {
       page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
       for (const path of ["/docs", "/blog", "/"]) {
         await page.goto(origin + path, { waitUntil: "networkidle" });
-        const opener = page.getByRole("button", { name: "Search", exact: true });
+        const opener = page.getByRole("navigation", { name: "Primary", exact: true }).getByRole("button", { name: "Search", exact: true });
         await opener.click();
         const dialog = page.getByRole("dialog", { name: /^Search( the site)?$/ });
         const input = dialog.getByRole("combobox");

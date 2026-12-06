@@ -7,7 +7,10 @@
 }
 @media (min-width: 768px) { [data-docs-shell] .docs-richtext h2 { font-size: 48px; line-height: 52px; } }
 [data-docs-shell] .docs-richtext h3 { font-size: 22px; line-height: 30px; text-transform: none; }
+[data-docs-shell] .docs-richtext [data-docs-directory] h3 { margin: 0; padding: 0; border: 0; font: inherit; letter-spacing: inherit; }
 [data-docs-shell] .docs-richtext p, [data-docs-shell] .docs-richtext li { font-size: 16px; line-height: 26px; color: var(--foreground); }
+
+[data-docs-previous]:not([href]), [data-docs-edit-row]:not(:has([data-docs-edit][href]:not([href=""]))) { display: none; }
 
 /* Dark code panel with a language header and Copy. Mobile scrolls horizontally with a right-edge fade. */
 [data-docs-shell] .docs-code { position: relative; margin-top: 24px; overflow: hidden; border-radius: 12px; background: var(--code-bg); color: var(--code-fg); }
