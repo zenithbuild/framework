@@ -21,13 +21,14 @@ const docsCopyLiveRef = ref<HTMLElement>();
 state docsSectionsOpen = false;
 state docsTocOpen = false;
 
+function docsEnableDirectoryLinks(element: Element) {
+  if (element.tagName === "A") element.setAttribute("data-zen-link", "true");
+  for (const child of Array.from(element.children)) docsEnableDirectoryLinks(child);
+}
+
 zenMount(() => {
   const article = documentationArticleRef.current;
-  if (documentationView.path !== "/docs" || !article) return;
-  // zen-allow:dom-query generated directory links live inside server-rendered prose and have no template refs.
-  for (const link of article.querySelectorAll<HTMLAnchorElement>("ul[data-docs-directory] a[href]")) {
-    link.setAttribute("data-zen-link", "true");
-  }
+  if (article && documentationView.path === "/docs") docsEnableDirectoryLinks(article);
 });
 
 function docsToggleSections() {
